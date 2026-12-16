@@ -15,6 +15,7 @@ body{margin:0;background:#0a1a44;color:var(--ink);font:16px/1.5 Heebo,system-ui,
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible{outline:2px solid var(--or2);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:760px){.dollmode .ttl,.dollmode #rooms{display:none!important}}
 </style>
 </head>
 <body>
@@ -37,7 +38,7 @@ header{position:absolute;top:0;inset-inline:0;display:flex;justify-content:space
 #demo{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);font-size:11px;color:rgba(255,255,255,.7);white-space:nowrap;pointer-events:none}
 </style>
 <div id="stage">
-<img id="photo" alt="הדמיית חזית הבניין">
+<img id="photo" alt="">
 <canvas id="c" aria-label="מודל תלת־ממדי של הבניין בשכונה"></canvas>
 <header>
   <div class="ttl"><h1 id="pname"></h1><p id="psub"></p></div>
@@ -258,7 +259,7 @@ function btnMode(){document.documentElement.classList.add('btnm');
 
 function init(S,E){
 let zoomK=1;
-const PJ=S.project||{};IMG=Object.assign({},PJ.photo);const CFG=window.CFG||null;if(CFG&&'photo' in CFG)IMG.src=CFG.photo;const NOPHOTO=!IMG.src;if(NOPHOTO){PJ.gallery=[];PJ.photoTour=[]}document.title=PJ.name+' · בחירת דירה בתלת־ממד';$('#pname').textContent=PJ.name;$('#psub').textContent=(PJ.subtitle?PJ.subtitle+' · ':'')+'בחרו דירה בתלת־ממד';if(!NOPHOTO){$('#photo').src=IMG.src;zoomK=0;requestAnimationFrame(zoomApply);{const bg=document.createElement('img');bg.id='photobg';bg.alt='';bg.src=IMG.src;$('#photo').before(bg)}if((Q.has('overlay')||Q.has('go'))&&!FILM)setTimeout(()=>goLive(),500)}else{$('#photo').remove();$('#start').style.display='none';if(!FILM)setTimeout(()=>goLive(),400)}
+const PJ=S.project||{};IMG=Object.assign({},PJ.photo);const CFG=window.CFG||null;if(CFG&&'photo' in CFG)IMG.src=CFG.photo;if(Q.has('nophoto'))IMG.src='';const NOPHOTO=!IMG.src;if(NOPHOTO){PJ.gallery=[];PJ.photoTour=[]}document.title=PJ.name+' · בחירת דירה בתלת־ממד';$('#pname').textContent=PJ.name;$('#psub').textContent=(PJ.subtitle?PJ.subtitle+' · ':'')+'בחרו דירה בתלת־ממד';if(!NOPHOTO){$('#photo').src=IMG.src;zoomK=0;requestAnimationFrame(zoomApply);{const bg=document.createElement('img');bg.id='photobg';bg.alt='';bg.src=IMG.src;$('#photo').before(bg)}$('#start').style.display='none';if(!FILM){const ph=$('#photo'),go=()=>setTimeout(()=>goLive(),250);if(ph.complete&&ph.naturalWidth)go();else{ph.addEventListener('load',go,{once:true});ph.addEventListener('error',()=>{location.replace(location.pathname+'?nophoto=1')},{once:true})}}}else{$('#photo').remove();$('#start').style.display='none';if(!FILM)setTimeout(()=>goLive(),400)}
 if(!PJ.demoData)$('#demo').textContent='';
 setTimeout(()=>loadInt(),0);
 const H0=S.H0,FH=S.FH,NF=S.NF,W=S.W,D=S.D;
@@ -402,7 +403,7 @@ const GX=(PJ.photo&&PJ.photo.glowInset)||[0,0];
 $('#rot').onclick=()=>{if(mode==='facade'){hint('');release3D()}};
 $('#start').onclick=goLive;canvas.addEventListener('pointerdown',()=>mode==='photo'&&goLive());
 function floorsFor(n){const out={};apts.forEach(a=>{if(n&&a.rooms!==n)return;(out[a.floor]=out[a.floor]||[]).push(a)});return out}
-function setRooms(n){rooms=n;rg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.n===n));
+function setRooms(n){if(mode==='doll'){closeCard();closeFloor();setTimeout(()=>setRooms(n),60);return}rooms=n;rg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.n===n));
   const fl=floorsFor(n);
   if(mode==='floor'||mode==='tour'||mode==='tourIn'){if(mode==='floor'){renderPlan(sel);floorHint()}return}
   for(let f=1;f<=NF;f++)glows[f].userData.t=n&&fl[f]?.5:0;
@@ -573,7 +574,7 @@ function tourPose(s){const R=tour.route;s=Math.max(0,Math.min(tour.total,s));let
   const a=R[i-1],b=R[i],u=b.s>a.s?sm((s-a.s)/(b.s-a.s)):1;
   return{x:a.pos[0]+(b.pos[0]-a.pos[0])*u,z:a.pos[1]+(b.pos[1]-a.pos[1])*u,lx:a.look[0]+(b.look[0]-a.look[0])*u,lz:a.look[1]+(b.look[1]-a.look[1])*u}}
 async function openTour(){if(!selApt)return;const a=selApt;tourApt=a;
-  if(photoSlides(a).length){card.classList.remove('open');stage.classList.remove('cardopen');mode='tour';stage.classList.add('touring');ctl.autoRotate=false;$('#tclose').textContent='→ חזרה לדירה';startPhotos(0);PT.door=0;return}
+  if(photoSlides(a).length){card.classList.remove('open');stage.classList.remove('cardopen');mode='tour';stage.classList.add('touring');ctl.autoRotate=false;$('#tclose').textContent='→ חזרה לדירה';startPhotos(0);$('#door').style.opacity=0;return}
   mode='tourIn';closeCard();
   const it=(await loadInt())[a.id];groups['I'+a.floor].visible=false;buildInterior(a,it);tour=makeRoute(a,it);tS=tTarget=0;realSeen={};curReal=null;realOn=false;realA=0;realHold=0;walkDir=0;$('#t3d').classList.remove('on');if(!startPhotos(0)&&!FILM){setTimeout(()=>$('#tonb').classList.add('on'),1300);onbT=setTimeout(()=>$('#tonb').classList.remove('on'),6500)}$('#tcht').textContent='';$('#treal').classList.remove('on');tYaw=0;tPitch=-.05;
   const chips=$('#tchips');chips.innerHTML=tour.chapters.map((c,i)=>`<button data-i="${i}">${c.ch}</button>`).join('');
