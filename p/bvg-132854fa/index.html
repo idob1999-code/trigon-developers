@@ -36,6 +36,10 @@ ol{padding-inline-start:20px;margin:0}ol li{margin:0 0 10px}ol li b{display:bloc
 .gaps{margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 14px}
 .gaps summary{cursor:pointer;font-weight:800;font-size:17px;padding:12px 0;list-style:none}.gaps summary::-webkit-details-marker{display:none}.gaps summary span{display:block;font-size:13px;color:var(--mut);font-weight:600}
 .gaps ol{padding-bottom:10px}
+.built{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}.built>b{display:block;font-size:16px;margin-bottom:10px}
+.bg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.bg div{font-size:12.5px;color:var(--mut);line-height:1.3}.bg i{display:block;font-style:normal;font-size:26px;font-weight:800;color:var(--or)}
+.built p{margin:10px 0 0;font-size:12.5px;color:var(--mut)}
+@media (max-width:480px){.bg{grid-template-columns:repeat(2,1fr)}}
 .foot{margin-top:40px;color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
 @media (max-width:480px){.grid{grid-template-columns:1fr}}
 </style>
@@ -47,6 +51,10 @@ ol{padding-inline-start:20px;margin:0}ol li{margin:0 0 10px}ol li b{display:bloc
  <p class="lead">העמוד שלכם נשאר כמו שהוא. מתווסף כפתור אחד, והקונה בוחר דירה בתוך הבניין.</p>
  <div class="vid"><video src="film.mp4" poster="poster.jpg" controls playsinline preload="metadata"></video></div>
  <button class="try" id="try">נסו בעצמכם ←</button>
+
+ <div class="built"><b>מה כבר נבנה כאן, על הפרויקט שלכם</b>
+  <div class="bg"><div><i>28</i>דירות עם מחיר וזמינות</div><div><i>4</i>סוגי דירות עם סיור</div><div><i>13</i>ההדמיות שלכם בתוך התצוגה</div><div><i>1</i>שורת קוד לאתר</div></div>
+  <p>המיקום אומת מול GovMap · טבלת מחירים חיה · טופס לידים שעובד</p></div>
 
  <h2>היום מול עם TRIGON <span class="sw">החליקו ←</span></h2>
  <div class="slides" id="slides">
