@@ -2,7 +2,7 @@
 window.CFG={
   project:'jabotinsky133',
   title:'ז׳בוטינסקי 133 · בחירת דירה בתלת־ממד',
-  url:'https://jabotinsky133.trigonexperience.com/',
+  url:'https://trigon-developers.pages.dev/jabotinsky133/'  // יעבור ל-jabotinsky133.trigonexperience.com אחרי חיבור הדומיין,
   photo:'',   // הדמיית היזם לא מתפרסמת בכתובת ציבורית
   sheetCsv:'https://docs.google.com/spreadsheets/d/1HWy1avObcx__E_LNYWVtICdmd_YOxxdqJPC6sYp6O_g/gviz/tq?tqx=out:csv',
   sheetEdit:'https://docs.google.com/spreadsheets/d/1HWy1avObcx__E_LNYWVtICdmd_YOxxdqJPC6sYp6O_g/edit',
