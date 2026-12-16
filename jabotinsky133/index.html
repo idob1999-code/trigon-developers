@@ -230,7 +230,7 @@ const stage=$('#stage'),canvas=$('#c');
 const fmt=p=>(p/1e6).toLocaleString('he-IL',{minimumFractionDigits:2,maximumFractionDigits:2})+' מיליון ₪';
 let IMG=null;
 if(Q.has('btn'))btnMode();else{
-if(Q.has('overlay')){document.body.classList.add('ov');const x=document.createElement('button');x.id='ovx';x.setAttribute('aria-label','סגירה');x.textContent='✕';x.onclick=()=>parent.postMessage({trigon:'close'},'*');document.body.appendChild(x);const lg=document.createElement('img');lg.id='ovlogo';lg.src='logo-word-sm.png';lg.alt='TRIGON · See Beyond';document.body.appendChild(lg)}
+if(Q.has('overlay')){document.body.classList.add('ov');const x=document.createElement('button');x.id='ovx';x.setAttribute('aria-label','סגירה');x.textContent='✕';x.onclick=()=>parent.postMessage({trigon:'close'},'*');document.body.appendChild(x);const lg=document.createElement('img');lg.id='ovlogo';lg.src='logo-word-sm.png';lg.alt='TRIGON · See Beyond';(document.getElementById('stage')||document.body).appendChild(lg)}
 Promise.all([fetch('spec.json').then(r=>r.json()),fetch('env.json').then(r=>r.json())]).then(([S,E])=>init(S,E));}
 
 /* the button that sits on the developer's own page (embed.js loads it in a small frame) */
