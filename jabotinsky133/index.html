@@ -24,7 +24,7 @@ button:focus-visible{outline:2px solid var(--or2);outline-offset:2px}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;opacity:0}
 .live #c{opacity:1}.live #photo{opacity:0;pointer-events:none}
 .facade #c{opacity:1}.facade #start{display:none}#photo{transition:opacity .7s}#c{transition:opacity .45s}.xf #c{opacity:0!important}
-#rot{position:absolute;z-index:40;bottom:calc(22px + env(safe-area-inset-bottom));inset-inline-start:14px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.35);display:none}.facade #rot{display:block}.cardopen #rot{display:none}.facade.floormode #rot{display:none}
+#rot{position:absolute;z-index:40;font-size:15px;bottom:calc(22px + env(safe-area-inset-bottom));inset-inline-start:14px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.35);display:none}.facade #rot{display:block}.cardopen #rot{display:none}.facade.floormode #rot{display:none}
 header{position:absolute;top:0;inset-inline:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 14px;pointer-events:none}
 .ttl{background:var(--card);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:14px;padding:8px 13px;pointer-events:auto}
 .ttl h1{margin:0;font-size:clamp(19px,3vw,26px);line-height:1.05;font-weight:800}
@@ -78,7 +78,7 @@ header{position:absolute;top:0;inset-inline:0;display:flex;justify-content:space
 <button id="start">בחירת דירה בבניין ←</button>
 <section id="rooms" aria-label="מספר חדרים"><h3>כמה חדרים אתם מחפשים?</h3><div class="g"></div><div class="cnt" id="rcnt"></div></section>
 <div id="tags"></div>
-<button id="back" hidden>→ חזרה לבניין</button><button id="rot">⟲ סובבו את הבניין</button>
+<button id="back" hidden>→ חזרה לבניין</button><button id="rot">⟲ סיבוב 360° סביב הבניין</button>
 <div id="hint"></div>
 
 <style>
@@ -139,12 +139,16 @@ header{position:absolute;top:0;inset-inline:0;display:flex;justify-content:space
 #tchips button.on{background:#fff;color:#111}
 #tprog{height:5px;border-radius:5px;background:rgba(255,255,255,.15);margin-top:8px;overflow:hidden}#tprog i{display:block;height:100%;width:0;background:var(--or)}
 #tclose{position:absolute;top:12px;inset-inline-start:12px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700;pointer-events:auto}
+#twalk{position:absolute;inset-inline-end:12px;bottom:118px;display:flex;flex-direction:column;gap:8px;pointer-events:auto}#twalk button{width:54px;height:54px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:20px;font-weight:800;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}#twalk button.on{background:var(--or);color:#1a0d00}
+#tonb{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:rgba(10,14,26,.86);border:1px solid var(--line);border-radius:20px;padding:16px 20px;display:flex;flex-direction:column;gap:7px;text-align:center;font-size:15px;opacity:0;transition:opacity .4s;pointer-events:none;min-width:250px}#tonb b{font-size:18px}#tonb.on{opacity:1}
 #thelp{position:absolute;top:auto;bottom:112px;left:50%;transform:translateX(-50%);font-size:13px;color:rgba(255,255,255,.85);background:rgba(0,0,0,.45);padding:5px 12px;border-radius:999px;white-space:nowrap}
 </style>
 <div id="tourUI">
   <button id="tclose">→ חזרה לתוכנית</button>
   <div id="tch"><b id="tcht"></b><span id="tchs"></span></div>
-  <div id="thelp">גוררים כדי להסתכל · גוללים כדי ללכת</div>
+  <div id="thelp">גררו כדי להסתכל · ▲▼ כדי ללכת</div>
+  <div id="twalk"><button id="tfwd" aria-label="ללכת קדימה">▲</button><button id="tbk" aria-label="ללכת אחורה">▼</button></div>
+  <div id="tonb"><b>אתם מחליטים לאן ללכת</b><span>👆 גררו כדי להסתכל סביב</span><span>▲▼ לחצו כדי ללכת בעצמכם</span><span>▶ או תנו לסיור להוביל</span></div>
   <div id="real"><img alt=""><span></span></div>
   <div id="tbar"><div class="row"><button id="tplay" aria-label="הליכה אוטומטית">❚❚</button><div id="tchips"></div><button id="treal" hidden aria-label="הדמיית היזם לחדר הזה">📷</button></div><div id="tprog"><i></i></div></div>
 </div>
@@ -355,14 +359,16 @@ const OVER=()=>[new THREE.Vector3(42,46,92),new THREE.Vector3(0,11,-12)];
 
 /* ---------- UI state ---------- */
 let mode='photo',rooms=0,hov=0,sel=0,selApt=null;
-const roomsEl=$('#rooms'),rg=roomsEl.querySelector('.g');
+const roomsEl=$('#rooms'),rg=roomsEl.querySelector('.g');$('#rcnt').textContent='הקומות יידלקו על הבניין, עם מחיר';
 [2,3,4,5].forEach(n=>{const b=document.createElement('button');b.dataset.n=n;b.innerHTML=`<b>${n}</b><span>חדרים</span>`;b.onclick=()=>setRooms(rooms===n?0:n);rg.appendChild(b)});
 const hint=t=>{const h=$('#hint');h.textContent=t||'';h.style.opacity=t?1:0};
 const tw={on:false};const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function tween(pos,tgt,dur=1.8,after){tw.on=true;tw.t=0;tw.dur=dur;tw.p0=cam.position.clone();tw.t0=ctl.target.clone();tw.p1=pos;tw.t1=tgt;tw.after=after}
 function goLive(){if(mode!=='photo')return;if(NOPHOTO){mode='building';stage.classList.add('live');roomsEl.classList.add('show');release3D();return}mode='facade';facadeGlow(true);stage.classList.add('facade');cam.layers.set(1);roomsEl.classList.add('show');hint('בחרו כמה חדרים – הקומות יידלקו על ההדמיה')}
 function release3D(dur=2.6,toOver=true){facadeGlow(false);stage.classList.remove('facade');stage.classList.add('live');cam.layers.enableAll();lensT=0;lensDur=dur;if(window.__photoFade)__photoFade();
-  if(toOver){mode='building';ctl.enabled=false;tween(...OVER(),dur,()=>{ctl.enabled=true});setRooms(rooms)}}
+  if(toOver){mode='building';ctl.enabled=false;tween(...OVER(),dur,()=>{ctl.enabled=true;spinHint()});setRooms(rooms)}}
+function spinHint(){if(FILM)return;ctl.autoRotate=true;ctl.autoRotateSpeed=.7;hint('⟲ גררו כדי להסתובב סביב הבניין · צבטו לזום');clearTimeout(hintT);hintT=setTimeout(()=>{if(mode==='building')hint(rooms?'לחצו על קומה מסומנת':'')},5000)}
+ctl.addEventListener('start',()=>{ctl.autoRotate=false})
 function backToFacade(){mode='toFacade';frontB.visible=false;ctl.enabled=false;setStack(0);$('#tags').innerHTML='';
   stage.classList.add('xf');stage.classList.remove('live');                 // the real render fades back in
   tween(photoPos.clone(),new THREE.Vector3(photoPos.x,1.7,0),.8,()=>{freeFov=null;lensK=1;frame();facadeGlow(true);
@@ -391,7 +397,7 @@ function placeTags(){const r=canvas.getBoundingClientRect();
 function setHov(f){hov=f;for(let k=1;k<=NF;k++)glows[k].userData.boost=k===f?.3:0;document.querySelectorAll('.tag').forEach(t=>t.classList.toggle('hv',+t.dataset.f===f))}
 function setStack(f,shellOp=.12){Object.entries(groups).forEach(([k,g])=>{if(k[0]==='I')return;const n=k==='R'?NF+1:+k.slice(1);const above=f&&n>f;
   g.userData.lt=above?18+(n-f)*3:0;g.userData.ot=above?0:1;g.userData.shell=f&&n===f?shellOp:1})}
-function openFloor(f){if(mode==='photo'||mode==='toFacade')return;if(mode==='facade')release3D(2.0,false);mode='floor';sel=f;setHov(0);$('#tags').innerHTML='';closeCard();roomsEl.classList.add('mini');
+function openFloor(f){if(mode==='photo'||mode==='toFacade')return;ctl.autoRotate=false;if(mode==='facade')release3D(2.0,false);mode='floor';sel=f;setHov(0);$('#tags').innerHTML='';closeCard();roomsEl.classList.add('mini');
   setStack(f);for(let k=1;k<=NF;k++){groups['I'+k].visible=k===f;glows[k].userData.t=0}
   floorColors(f);stage.classList.add('floormode');
   const y=base(f),fr=innerWidth<innerHeight?60:42;treeFade(true);ctl.enabled=false;tween(new THREE.Vector3(5,y+fr,fr*.38),new THREE.Vector3(0,y,-13.5),2.0,()=>{floorDist=cam.position.distanceTo(ctl.target);ctl.enabled=true});
@@ -404,7 +410,7 @@ function floorHint(){clearTimeout(hintT);const here=apts.filter(a=>a.floor===sel
   if(rooms&&!here.length){const fl=Object.keys(floorsFor(rooms));hint(`אין כאן דירת ${rooms} חד׳ · יש בקומות ${fl.join(', ')}`);return}
   hint(rooms?'בכתום: מתאים לכם · לחצו על דירה':'לחצו על דירה');if(!FILM)hintT=setTimeout(()=>hint(''),4500)}
 function closeFloor(){if(mode!=='floor')return;treeFade(false);mode='building';sel=0;closeCard();roomsEl.classList.remove('mini');setStack(0);stage.classList.remove('floormode');clearTimeout(hintT);
-  for(let k=1;k<=NF;k++)groups['I'+k].visible=false;$('#back').hidden=true;if(NOPHOTO){ctl.enabled=false;tween(...OVER(),1.6,()=>{ctl.enabled=true});setRooms(rooms)}else backToFacade()}
+  for(let k=1;k<=NF;k++)groups['I'+k].visible=false;$('#back').hidden=true;if(NOPHOTO){ctl.enabled=false;tween(...OVER(),1.6,()=>{ctl.enabled=true;spinHint()});setRooms(rooms)}else backToFacade()}
 /* pull back (pinch out / scroll out / drag the view up) to return to the whole building */
 ctl.addEventListener('change',()=>{if(mode==='floor'&&!tw.on&&floorDist&&cam.position.distanceTo(ctl.target)>floorDist*1.28)closeFloor()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&mode==='floor')closeFloor()});
@@ -508,7 +514,7 @@ function tourPose(s){const R=tour.route;s=Math.max(0,Math.min(tour.total,s));let
   const a=R[i-1],b=R[i],u=b.s>a.s?sm((s-a.s)/(b.s-a.s)):1;
   return{x:a.pos[0]+(b.pos[0]-a.pos[0])*u,z:a.pos[1]+(b.pos[1]-a.pos[1])*u,lx:a.look[0]+(b.look[0]-a.look[0])*u,lz:a.look[1]+(b.look[1]-a.look[1])*u}}
 async function openTour(){if(!selApt)return;const a=selApt;tourApt=a;mode='tourIn';closeCard();
-  const it=(await loadInt())[a.id];groups['I'+a.floor].visible=false;buildInterior(a,it);tour=makeRoute(a,it);tS=tTarget=0;realSeen={};curReal=null;realOn=false;realA=0;realHold=0;$('#tcht').textContent='';$('#treal').classList.remove('on');tYaw=0;tPitch=-.05;
+  const it=(await loadInt())[a.id];groups['I'+a.floor].visible=false;buildInterior(a,it);tour=makeRoute(a,it);tS=tTarget=0;realSeen={};curReal=null;realOn=false;realA=0;realHold=0;walkDir=0;if(!FILM){setTimeout(()=>$('#tonb').classList.add('on'),1300);onbT=setTimeout(()=>$('#tonb').classList.remove('on'),6500)}$('#tcht').textContent='';$('#treal').classList.remove('on');tYaw=0;tPitch=-.05;
   const chips=$('#tchips');chips.innerHTML=tour.chapters.map((c,i)=>`<button data-i="${i}">${c.ch}</button>`).join('');
   chips.querySelectorAll('button').forEach(b=>b.onclick=()=>{tAuto=false;setPlay();tTarget=tour.chapters[+b.dataset.i].s+.01});
   blink(()=>{const p=tourPose(0),y=interior.userData.y0+1.6;tw.on=false;
@@ -519,11 +525,19 @@ let fadeT=-1,fadeMid=null;function blink(mid){fadeT=0;fadeMid=mid}
 function closeTour(){tourLook(false);freeFov=effFov;stage.classList.remove('touring');mode='floor';if(interior){scene.remove(interior);interior=null}key.castShadow=true;freeFov=effFov;frame();openFloor(tourApt.floor);setTimeout(()=>openApt(tourApt.id),700)}
 $('#tourBtn').onclick=openTour;$('#tclose').onclick=closeTour;
 function setPlay(){$('#tplay').textContent=tAuto?'❚❚':'▶'}
-$('#tplay').onclick=()=>{tAuto=!tAuto;if(tAuto&&tS>=tour.total-.05)tS=tTarget=0;setPlay()};
-canvas.addEventListener('wheel',e=>{if(mode!=='tour')return;e.preventDefault();tAuto=false;setPlay();tTarget=Math.max(0,Math.min(tour.total,tTarget+e.deltaY*.004))},{passive:false});
-canvas.addEventListener('pointerdown',e=>{if(mode==='tour'){tDrag={x:e.clientX,y:e.clientY,t:e.pointerType==='touch'};canvas.setPointerCapture(e.pointerId)}});
+$('#tplay').onclick=()=>{tAuto=!tAuto;walkDir=0;tTarget=tS;if(tAuto&&tS>=tour.total-.05)tS=tTarget=0;setPlay()};
+let walkDir=0,onbT=0;
+function userTook(){if(tAuto){tAuto=false;setPlay()}realHold=0;if(realOn)showReal(false);$('#tonb').classList.remove('on');clearTimeout(onbT)}
+canvas.addEventListener('wheel',e=>{if(mode!=='tour')return;e.preventDefault();userTook();tTarget=Math.max(0,Math.min(tour.total,tTarget+e.deltaY*.004))},{passive:false});
+[['#tfwd',1],['#tbk',-1]].forEach(([sel,d])=>{const b=$(sel);
+  b.addEventListener('pointerdown',e=>{e.preventDefault();userTook();walkDir=d;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}});
+  ['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>{if(walkDir===d)walkDir=0;b.classList.remove('on')}))});
+addEventListener('keydown',e=>{if(mode!=='tour')return;const d={ArrowUp:1,KeyW:1,ArrowDown:-1,KeyS:-1}[e.code];if(d){userTook();walkDir=d}
+  if(e.code==='ArrowLeft'){userTook();tYaw+=.12}if(e.code==='ArrowRight'){userTook();tYaw-=.12}});
+addEventListener('keyup',e=>{if({ArrowUp:1,KeyW:1,ArrowDown:1,KeyS:1}[e.code])walkDir=0});
+canvas.addEventListener('pointerdown',e=>{if(mode==='tour'){userTook();tDrag={x:e.clientX,y:e.clientY,t:e.pointerType==='touch'};try{canvas.setPointerCapture(e.pointerId)}catch(_){}}});
 canvas.addEventListener('pointermove',e=>{if(mode!=='tour'||!tDrag)return;const dx=e.clientX-tDrag.x,dy=e.clientY-tDrag.y;
-  if(tDrag.t&&Math.abs(dy)>Math.abs(dx)){tAuto=false;setPlay();tTarget=Math.max(0,Math.min(tour.total,tTarget-dy*.012))}else{tYaw+=dx*.005;tPitch=Math.max(-.8,Math.min(.6,tPitch+(tDrag.t?0:dy*.003)))}
+  tYaw+=dx*(tDrag.t?.007:.005);tPitch=Math.max(-.7,Math.min(.5,tPitch+dy*(tDrag.t?.004:.003)));
   tDrag.x=e.clientX;tDrag.y=e.clientY});
 ['pointerup','pointercancel'].forEach(t=>canvas.addEventListener(t,()=>tDrag=null));
 let curReal=null,realOn=false,realA=0,realHold=0,realSeen={};
@@ -535,7 +549,8 @@ function tourStep(dt){
   realA+=((realOn?1:0)-realA)*Math.min(1,dt*3.5);$('#real').style.opacity=realA.toFixed(3);
   if(tAuto&&realHold<=0){tTarget=Math.min(tour.total,tTarget+dt*1.6);if(tTarget>=tour.total){tAuto=false;setPlay()}}
   const before=tS;tS+=(tTarget-tS)*Math.min(1,dt*5);const moving=Math.abs(tS-before)>1e-4;
-  if(moving&&!tDrag){tYaw*=Math.max(0,1-dt*.9)}
+  if(walkDir){tTarget=Math.max(0,Math.min(tour.total,tTarget+walkDir*dt*1.5))}
+  if(moving&&!tDrag&&tAuto){tYaw*=Math.max(0,1-dt*.9)}
   const p=tourPose(tS),y=interior.userData.y0+1.6;
   cam.position.set(p.x,y,p.z);const dx=p.lx-p.x,dz=p.lz-p.z,base=Math.atan2(dx,dz)+tYaw,L=Math.hypot(dx,dz)||1;
   v3.set(p.x+Math.sin(base)*L,y-.12+Math.tan(tPitch)*L,p.z+Math.cos(base)*L);cam.lookAt(v3);
