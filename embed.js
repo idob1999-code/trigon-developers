@@ -21,13 +21,14 @@
   bf.style.cssText = 'border:0;border-radius:22px;background:transparent;color-scheme:normal;display:block;' + (inline
     ? 'width:100%;max-width:440px;height:68px;margin:12px auto;'
     : `position:fixed;z-index:${Z};left:50%;bottom:calc(14px + env(safe-area-inset-bottom));width:min(92vw,420px);height:68px;transform:translate(-50%,140%);`);
-  (inline ? inline : document.body).appendChild(bf);
+  const NOBTN = d.button === 'off';
+  if (!NOBTN) (inline ? inline : document.body).appendChild(bf);
 
   // ---- the full-screen viewer ----
   let ov = null, t = 0, dir = 0, pill = 0, from = null;
   const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
   const paint = () => {
-    if (!inline) bf.style.transform = `translate(-50%,${(1 - ease(Math.min(pill, 1))) * 140}%)`;
+    if (!inline && !NOBTN) bf.style.transform = `translate(-50%,${(1 - ease(Math.min(pill, 1))) * 140}%)`;
     if (!ov) return;
     const e = ease(t), r = from, W = innerWidth, H = innerHeight;
     const ins = [r.top * (1 - e), (W - r.right) * (1 - e), (H - r.bottom) * (1 - e), r.left * (1 - e)].map(v => v.toFixed(1) + 'px').join(' ');
@@ -42,7 +43,7 @@
   };
   const open = () => {
     if (ov) return;
-    from = bf.getBoundingClientRect();
+    from = NOBTN ? (window.__trigonFrom || { top: innerHeight * .4, bottom: innerHeight * .6, left: innerWidth * .2, right: innerWidth * .8 }) : bf.getBoundingClientRect();
     ov = document.createElement('iframe');
     ov.title = 'בחירת דירה בתלת־ממד'; ov.allow = 'fullscreen; accelerometer; gyroscope';
     ov.src = q('overlay=1');
