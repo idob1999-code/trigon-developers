@@ -24,7 +24,7 @@ button:focus-visible{outline:2px solid var(--or2);outline-offset:2px}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;opacity:0}
 .live #c{opacity:1}.live #photo{opacity:0;pointer-events:none}
 .facade #c{opacity:1}.facade #start{display:none}#photo{transition:opacity .7s}#c{transition:opacity .45s}.xf #c{opacity:0!important}
-#rot{position:absolute;z-index:40;bottom:calc(22px + env(safe-area-inset-bottom));inset-inline-start:14px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.35);display:none}.facade #rot{display:block}.facade.floormode #rot{display:none}
+#rot{position:absolute;z-index:40;bottom:calc(22px + env(safe-area-inset-bottom));inset-inline-start:14px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.35);display:none}.facade #rot{display:block}.cardopen #rot{display:none}.facade.floormode #rot{display:none}
 header{position:absolute;top:0;inset-inline:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 14px;pointer-events:none}
 .ttl{background:var(--card);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:14px;padding:8px 13px;pointer-events:auto}
 .ttl h1{margin:0;font-size:clamp(19px,3vw,26px);line-height:1.05;font-weight:800}
@@ -33,7 +33,7 @@ header{position:absolute;top:0;inset-inline:0;display:flex;justify-content:space
 .brand b{color:var(--or)}#adm{color:var(--mut);text-decoration:none;margin-inline-start:6px;font-size:15px}
 .embed header .ttl{display:none}
 .ov .brand{display:none}#ovx{position:fixed;top:12px;left:12px;z-index:60;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;font-weight:800;backdrop-filter:blur(10px);cursor:pointer}
-.embed #rooms{top:10px}.embed #tch{top:12px}.embed #thelp{top:68px}.embed #tclose{top:auto;bottom:96px}.embed header{justify-content:flex-start}
+.embed #rooms{top:10px}.embed header{justify-content:flex-start}
 #demo{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);font-size:11px;color:rgba(255,255,255,.7);white-space:nowrap;pointer-events:none}
 </style>
 <div id="stage">
@@ -56,7 +56,8 @@ header{position:absolute;top:0;inset-inline:0;display:flex;justify-content:space
 #rooms button span{font-size:13px;color:var(--mut)}
 #rooms button.on{background:var(--or);border-color:var(--or);color:#1a0d00;transform:translateY(-2px)}#rooms button.on span{color:#1a0d00}
 #rooms .cnt{text-align:center;font-size:13px;color:var(--mut);margin-top:8px;min-height:19px}
-#rooms.mini{width:auto;padding:6px 8px}#rooms.mini h3,#rooms.mini .cnt{display:none}#rooms.mini .g{grid-template-columns:repeat(4,auto);gap:5px}
+#rooms.mini,#rooms.row{width:auto;padding:6px 8px}#rooms.row h3{display:none}#rooms.row .g{grid-template-columns:repeat(4,auto);gap:5px}#rooms.row button{min-height:42px;min-width:56px;padding:0 10px;flex-direction:row;gap:3px}#rooms.row button b{font-size:18px}#rooms.row button span{display:none}#rooms.row button b::after{content:' חד׳';font-size:12px;font-weight:600}#rooms.row .cnt{margin-top:5px;font-size:12.5px}
+.facade #hint,.building-on #hint{display:none}#rooms.mini h3,#rooms.mini .cnt{display:none}#rooms.mini .g{grid-template-columns:repeat(4,auto);gap:5px}
 #rooms.mini button{min-height:44px;min-width:56px;padding:0 10px;flex-direction:row;gap:3px}#rooms.mini button b{font-size:18px}#rooms.mini button span{font-size:12px}
 #tags{position:absolute;inset:0;pointer-events:none}
 .tag{position:absolute;transform:translateY(-50%);background:var(--card);border:1px solid rgba(255,138,31,.6);border-radius:11px;padding:5px 11px;font-size:15px;font-weight:700;white-space:nowrap;transition:background .2s,transform .2s;pointer-events:auto;cursor:pointer}
@@ -67,7 +68,7 @@ header{position:absolute;top:0;inset-inline:0;display:flex;justify-content:space
 .ulbl.m{border-color:var(--or);background:rgba(255,138,31,.94);color:#1a0d00}.ulbl.m small{color:#1a0d00}
 .ulbl.x{opacity:.7}
 #back{position:absolute;z-index:40;bottom:calc(22px + env(safe-area-inset-bottom));inset-inline-start:14px;box-shadow:0 6px 20px rgba(0,0,0,.35);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:700}
-#back[hidden]{display:none}.cardopen #back{display:none}
+#back[hidden]{display:none}.cardopen #back{bottom:calc(52% + 18px)}@media(min-width:761px){.cardopen #back{bottom:calc(22px + env(safe-area-inset-bottom))}}
 .floormode #hint,.facade #hint{bottom:calc(80px + env(safe-area-inset-bottom))}#rooms.mini button span{display:none}#rooms.mini button b::after{content:' חד׳';font-size:12px;font-weight:600}
 #hint{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);padding:8px 16px;border-radius:999px;font-size:15px;font-weight:600;white-space:nowrap;transition:opacity .4s;opacity:0;pointer-events:none}
 #cap{position:absolute;top:30%;left:50%;transform:translateX(-50%);max-width:88%;width:max-content;text-align:center;font-weight:800;font-size:clamp(25px,6vw,44px);line-height:1.1;background:rgba(8,12,24,.7);border-radius:18px;padding:13px 22px;opacity:0;pointer-events:none}
@@ -97,11 +98,16 @@ header{position:absolute;top:0;inset-inline:0;display:flex;justify-content:space
 #lead{border-top:1px solid var(--line);padding-top:9px}#lead[hidden]{display:none}#lform{display:flex;flex-direction:column;gap:7px}#lform[hidden]{display:none}.lrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
 #lead input{font:inherit;font-size:16px;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px}
 #lform button{background:#fff;color:#111;border-radius:10px;min-height:46px;font-weight:800}#lmsg{font-size:14px;color:var(--ok);font-weight:700}
+#leadBtn{background:#fff;color:#111;border-radius:12px;min-height:46px;font-weight:800}#leadBtn[hidden]{display:none}
 #tourBtn{background:var(--or);color:#1a0d00;border-radius:12px;min-height:54px;font-weight:800;font-size:18px}
 .note{font-size:12px;color:var(--mut);margin:0}
 @media(max-width:760px){
   header{padding:9px}.brand{display:none}.ttl p{font-size:12px}
-  #card{top:auto;inset-inline:8px;bottom:8px;width:auto;max-height:64%;transform:translateY(112%);padding:13px}
+  #card{top:auto;inset-inline:8px;bottom:8px;width:auto;max-height:52%;transform:translateY(112%);padding:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:8px 10px;align-content:start}
+  #card .top,#card .price,#tourBtn,#lead,#card .note,#leadBtn{grid-column:1/-1}
+  #card .stats{grid-template-columns:1fr;gap:6px;align-content:start}#card .stats div{padding:5px 9px}
+  #svg{min-height:150px;max-height:190px}
+  #tourBtn{min-height:50px}
   #card h2{font-size:21px}.price{font-size:23px}
   #rooms{top:64px}
 }
@@ -112,7 +118,8 @@ header{position:absolute;top:0;inset-inline:0;display:flex;justify-content:space
   <div class="stats" id="cst"></div>
   <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
   <button id="tourBtn">כניסה לסיור בדירה ←</button>
-  <div id="lead"><form id="lform"><b>מעוניינים בדירה הזו?</b><div class="lrow"><input id="lname" required placeholder="שם" autocomplete="name"><input id="lphone" required placeholder="טלפון" inputmode="tel" autocomplete="tel"></div><button type="submit">שלחו לי פרטים</button></form><div id="lmsg" role="status"></div></div>
+  <button id="leadBtn">מעוניינים בדירה הזו? השאירו פרטים</button>
+  <div id="lead" hidden><form id="lform"><b>מעוניינים בדירה הזו?</b><div class="lrow"><input id="lname" required placeholder="שם" autocomplete="name"><input id="lphone" required placeholder="טלפון" inputmode="tel" autocomplete="tel"></div><button type="submit">שלחו לי פרטים</button></form><div id="lmsg" role="status"></div></div>
   <p class="note">פריסת דירות, מידות ומחירים לדוגמה בלבד.</p>
 </section>
 
@@ -121,18 +128,18 @@ header{position:absolute;top:0;inset-inline:0;display:flex;justify-content:space
 #real{position:absolute;inset:0;opacity:0;pointer-events:none;background:#000}#real img{width:100%;height:100%;object-fit:cover;display:block}#real span{position:absolute;top:128px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--line);padding:6px 14px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
 #treal{pointer-events:auto;border:1px solid var(--line);border-radius:999px;min-height:40px;min-width:40px;padding:0 8px;flex:none;font-weight:700;white-space:nowrap;background:rgba(255,255,255,.06)}#treal[hidden]{display:none}#treal.on{background:var(--or);color:#1a0d00;border-color:var(--or)}
 .touring #tourUI{opacity:1}
-.touring #rooms,.touring #tags,.touring #back,.touring #card{display:none}
-#tch{position:absolute;top:70px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 18px;text-align:center;white-space:nowrap}
+.touring #rooms,.touring #tags,.touring #back,.touring #card,.touring header,.touring #demo{display:none}
+#tch{position:absolute;top:66px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 18px;text-align:center;white-space:nowrap}
 #tch b{display:block;font-size:20px;font-weight:800;line-height:1.15}#tch span{font-size:13px;color:var(--mut)}
 #tbar{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 16px));background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px;pointer-events:auto}
 #tbar .row{display:flex;gap:6px;align-items:center}
-#tplay{width:46px;height:46px;border-radius:50%;background:var(--or);color:#1a0d00;font-size:17px;font-weight:800;flex:none}
+#tplay{width:44px;height:44px;border-radius:50%;background:var(--or);color:#1a0d00;font-size:17px;font-weight:800;flex:none}
 #tchips{display:flex;gap:5px;overflow-x:auto;flex:1}
-#tchips button{white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:0 12px;min-height:40px;font-size:14px;font-weight:600}
+#tchips button{white-space:nowrap;flex:none;border:1px solid var(--line);border-radius:999px;padding:0 11px;min-height:40px;font-size:13.5px;font-weight:600}#tchips{scrollbar-width:none;scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}#tchips::-webkit-scrollbar{display:none}
 #tchips button.on{background:#fff;color:#111}
 #tprog{height:5px;border-radius:5px;background:rgba(255,255,255,.15);margin-top:8px;overflow:hidden}#tprog i{display:block;height:100%;width:0;background:var(--or)}
 #tclose{position:absolute;top:12px;inset-inline-start:12px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700;pointer-events:auto}
-#thelp{position:absolute;top:128px;left:50%;transform:translateX(-50%);font-size:13px;color:rgba(255,255,255,.85);background:rgba(0,0,0,.45);padding:5px 12px;border-radius:999px;white-space:nowrap}
+#thelp{position:absolute;top:auto;bottom:112px;left:50%;transform:translateX(-50%);font-size:13px;color:rgba(255,255,255,.85);background:rgba(0,0,0,.45);padding:5px 12px;border-radius:999px;white-space:nowrap}
 </style>
 <div id="tourUI">
   <button id="tclose">→ חזרה לתוכנית</button>
@@ -224,7 +231,7 @@ function btnMode(){document.documentElement.classList.add('btnm');
 }
 
 function init(S,E){
-const PJ=S.project||{};IMG=Object.assign({},PJ.photo);const CFG=window.CFG||null;if(CFG&&'photo' in CFG)IMG.src=CFG.photo;const NOPHOTO=!IMG.src;if(NOPHOTO)PJ.gallery=[];document.title=PJ.name+' · בחירת דירה בתלת־ממד';$('#pname').textContent=PJ.name;$('#psub').textContent=(PJ.subtitle?PJ.subtitle+' · ':'')+'בחרו דירה בתלת־ממד';if(!NOPHOTO)$('#photo').src=IMG.src;else{$('#photo').remove();$('#start').style.display='none';if(!FILM)setTimeout(()=>goLive(),400)}
+const PJ=S.project||{};IMG=Object.assign({},PJ.photo);const CFG=window.CFG||null;if(CFG&&'photo' in CFG)IMG.src=CFG.photo;const NOPHOTO=!IMG.src;if(NOPHOTO)PJ.gallery=[];document.title=PJ.name+' · בחירת דירה בתלת־ממד';$('#pname').textContent=PJ.name;$('#psub').textContent=(PJ.subtitle?PJ.subtitle+' · ':'')+'בחרו דירה בתלת־ממד';if(!NOPHOTO){$('#photo').src=IMG.src;if((Q.has('overlay')||Q.has('go'))&&!FILM)setTimeout(()=>goLive(),500)}else{$('#photo').remove();$('#start').style.display='none';if(!FILM)setTimeout(()=>goLive(),400)}
 if(!PJ.demoData)$('#demo').textContent='';
 setTimeout(()=>loadInt(),0);
 const H0=S.H0,FH=S.FH,NF=S.NF,W=S.W,D=S.D;
@@ -286,7 +293,7 @@ E.bld.forEach(b=>{const sh=new THREE.Shape(b.p.map(([x,z])=>new THREE.Vector2(x,
   const geo=new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false});geo.rotateX(-Math.PI/2);
   const m=new THREE.Mesh(geo,[roofM,wallM]);m.castShadow=h<40;m.receiveShadow=true;
   const cx=b.p.reduce((s,p)=>s+p[0],0)/b.p.length,cz=b.p.reduce((s,p)=>s+p[1],0)/b.p.length;(cz>6&&Math.abs(cx)<55?frontB:scene).add(m)});
-{const tg=new THREE.IcosahedronGeometry(1,1);const tm=new THREE.MeshStandardMaterial({color:0x4c6448,roughness:1,flatShading:true,transparent:true,opacity:.92});
+{const tg=new THREE.IcosahedronGeometry(1,1);const tm=window.__treeM=new THREE.MeshStandardMaterial({color:0x4c6448,roughness:1,flatShading:true,transparent:true,opacity:.92});
  const im=new THREE.InstancedMesh(tg,tm,E.trees.length*2);const o=new THREE.Object3D();
  E.trees.forEach(([x,z,s],i)=>{o.rotation.set(0,i,0);o.position.set(x,3.9*s,z);o.scale.set(2.3*s,1.9*s,2.3*s);o.updateMatrix();im.setMatrixAt(i*2,o.matrix);
   o.position.set(x+.9*s*Math.cos(i),4.9*s,z+.9*s*Math.sin(i));o.scale.set(1.5*s,1.3*s,1.5*s);o.updateMatrix();im.setMatrixAt(i*2+1,o.matrix)});
@@ -360,7 +367,8 @@ function backToFacade(){mode='toFacade';frontB.visible=false;ctl.enabled=false;s
   stage.classList.add('xf');stage.classList.remove('live');                 // the real render fades back in
   tween(photoPos.clone(),new THREE.Vector3(photoPos.x,1.7,0),.8,()=>{freeFov=null;lensK=1;frame();facadeGlow(true);
     stage.classList.add('facade');cam.layers.set(1);mode='facade';setRooms(rooms);setTimeout(()=>stage.classList.remove('xf'),60)})}
-function facadeGlow(on){for(let f=1;f<=NF;f++){const g=glows[f];g.scale.z=on?1.2/(D+.7):1;g.scale.x=on?W/(W+.7):1;g.position.z=on?-.3:-D/2}}
+function facadeGlow(on){for(let f=1;f<=NF;f++){const g=glows[f];g.scale.z=on?1.2/(D+.7):1;g.scale.x=on?(W-GX[0]-GX[1])/(W+.7):1;g.position.x=on?(GX[0]-GX[1])/2:0;g.position.z=on?-.3:-D/2}}
+const GX=(PJ.photo&&PJ.photo.glowInset)||[0,0];
 $('#rot').onclick=()=>{if(mode==='facade'){hint('');release3D()}};
 $('#start').onclick=goLive;canvas.addEventListener('pointerdown',()=>mode==='photo'&&goLive());
 function floorsFor(n){const out={};apts.forEach(a=>{if(n&&a.rooms!==n)return;(out[a.floor]=out[a.floor]||[]).push(a)});return out}
@@ -369,7 +377,7 @@ function setRooms(n){rooms=n;rg.querySelectorAll('button').forEach(b=>b.classLis
   if(mode==='floor'||mode==='tour'||mode==='tourIn'){if(mode==='floor'){floorColors(sel);floorHint()}return}
   for(let f=1;f<=NF;f++)glows[f].userData.t=n&&fl[f]?.5:0;
   const cnt=n?apts.filter(a=>a.rooms===n&&!a.sold).length:0;
-  $('#rcnt').textContent=n?`${cnt} דירות זמינות · קומות ${Object.keys(fl).join(', ')}`:'';
+  $('#rcnt').textContent=n?`${cnt} דירות זמינות · לחצו על קומה מסומנת`:'הקומות יידלקו על הבניין, עם מחיר';roomsEl.classList.toggle('row',!!n);
   hint(n?'לחצו על קומה מסומנת':(mode==='facade'?'בחרו כמה חדרים – הקומות יידלקו על ההדמיה':''));renderTags()}
 function renderTags(){const tags=$('#tags');if((mode!=='building'&&mode!=='facade')||!rooms){tags.innerHTML='';return}
   const fl=floorsFor(rooms);
@@ -386,15 +394,16 @@ function setStack(f,shellOp=.12){Object.entries(groups).forEach(([k,g])=>{if(k[0
 function openFloor(f){if(mode==='photo'||mode==='toFacade')return;if(mode==='facade')release3D(2.0,false);mode='floor';sel=f;setHov(0);$('#tags').innerHTML='';closeCard();roomsEl.classList.add('mini');
   setStack(f);for(let k=1;k<=NF;k++){groups['I'+k].visible=k===f;glows[k].userData.t=0}
   floorColors(f);stage.classList.add('floormode');
-  const y=base(f),fr=innerWidth<innerHeight?80:60;ctl.enabled=false;tween(new THREE.Vector3(12,y+fr,fr*.45),new THREE.Vector3(0,y,-13.5),2.0,()=>{floorDist=cam.position.distanceTo(ctl.target);ctl.enabled=true});
+  const y=base(f),fr=innerWidth<innerHeight?60:42;treeFade(true);ctl.enabled=false;tween(new THREE.Vector3(5,y+fr,fr*.38),new THREE.Vector3(0,y,-13.5),2.0,()=>{floorDist=cam.position.distanceTo(ctl.target);ctl.enabled=true});
   $('#back').hidden=false;floorHint()}
 let floorDist=0,hintT=0;
+function treeFade(on){const m=window.__treeM;if(m){m.opacity=on?.28:.92;m.depthWrite=!on}}
 function floorColors(f){apts.filter(a=>a.floor===f).forEach(a=>{const ok=!rooms||a.rooms===rooms;const m=pick[a.id].material;
     m.color.setHex(ok?0xffb36b:0x111111);m.emissive.setHex(ok?0xff7a10:0);m.emissiveIntensity=ok?.55:0})}
 function floorHint(){clearTimeout(hintT);const here=apts.filter(a=>a.floor===sel&&(!rooms||a.rooms===rooms));
   if(rooms&&!here.length){const fl=Object.keys(floorsFor(rooms));hint(`אין כאן דירת ${rooms} חד׳ · יש בקומות ${fl.join(', ')}`);return}
   hint(rooms?'בכתום: מתאים לכם · לחצו על דירה':'לחצו על דירה');if(!FILM)hintT=setTimeout(()=>hint(''),4500)}
-function closeFloor(){if(mode!=='floor')return;mode='building';sel=0;closeCard();roomsEl.classList.remove('mini');setStack(0);stage.classList.remove('floormode');clearTimeout(hintT);
+function closeFloor(){if(mode!=='floor')return;treeFade(false);mode='building';sel=0;closeCard();roomsEl.classList.remove('mini');setStack(0);stage.classList.remove('floormode');clearTimeout(hintT);
   for(let k=1;k<=NF;k++)groups['I'+k].visible=false;$('#back').hidden=true;if(NOPHOTO){ctl.enabled=false;tween(...OVER(),1.6,()=>{ctl.enabled=true});setRooms(rooms)}else backToFacade()}
 /* pull back (pinch out / scroll out / drag the view up) to return to the whole building */
 ctl.addEventListener('change',()=>{if(mode==='floor'&&!tw.on&&floorDist&&cam.position.distanceTo(ctl.target)>floorDist*1.28)closeFloor()});
@@ -405,10 +414,10 @@ $('#back').onclick=closeFloor;
 const card=$('#card');let cardT=-1;
 function closeCard(){card.classList.remove('open');stage.classList.remove('cardopen');cardT=-1;card.style.transform=''}
 $('#cx').onclick=()=>{closeCard();selApt=null};
-function openApt(id){const a=apts.find(x=>x.id===id);selApt=a;stage.classList.add('cardopen');
+function openApt(id){const a=apts.find(x=>x.id===id);selApt=a;stage.classList.add('cardopen');$('#lead').hidden=true;$('#leadBtn').hidden=false;
   $('#ct').textContent=`דירה ${a.id} · ${a.rooms} חדרים`;
   $('#cs').innerHTML=`קומה ${a.floor} · ${a.dir} · <span class="chip" style="background:${ST[a.status||'available'].c}">${ST[a.status||'available'].t}</span>`;
-  $('#lead').hidden=a.status==='sold';$('#lmsg').textContent='';$('#lform').hidden=false;
+  $('#lead').hidden=true;$('#leadBtn').hidden=a.status==='sold';$('#lmsg').textContent='';$('#lform').hidden=false;
   const same=apts.filter(x=>x.floor===a.floor&&x.rooms===a.rooms&&x.id!==a.id&&x.price===a.price);
   $('#cp').innerHTML=fmt(a.price)+(same.length?` <small>· אותו מחיר כמו ${same.map(x=>x.id).join(', ')}</small>`:'');
   $('#cst').innerHTML=[[a.rooms,'חדרים'],[a.area,'מ״ר'],[a.balcony,'מ״ר מרפסת']].map(([b,t])=>`<div><b>${b}</b><span>${t}</span></div>`).join('');
@@ -432,15 +441,19 @@ TX.marble=tex(512,512,(g,w,h)=>{g.fillStyle='#ecebe6';g.fillRect(0,0,w,h);const 
 TX.rug=tex(512,512,(g,w,h)=>{g.fillStyle='#cfc4b0';g.fillRect(0,0,w,h);const r=rnd(5);for(let i=0;i<9000;i++){g.fillStyle=`rgba(${90+r()*60|0},${80+r()*50|0},${60+r()*40|0},.05)`;g.fillRect(r()*w,r()*h,2,2)}g.strokeStyle='rgba(90,78,60,.35)';g.lineWidth=6;g.strokeRect(24,24,w-48,h-48);g.lineWidth=2;g.strokeRect(44,44,w-88,h-88)},3.2);
 TX.fabric=tex(256,256,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);const r=rnd(9);for(let y=0;y<h;y+=2){g.fillStyle=`rgba(255,255,255,${r()*.08})`;g.fillRect(0,y,w,1)}for(let x=0;x<w;x+=2){g.fillStyle=`rgba(0,0,0,${r()*.08})`;g.fillRect(x,0,1,h)}},.5);
 TX.walnut=tex(512,256,(g,w,h)=>{g.fillStyle='#6b4a32';g.fillRect(0,0,w,h);const r=rnd(13);for(let k=0;k<70;k++){g.strokeStyle=`rgba(${40+r()*30|0},${25+r()*20|0},${15+r()*10|0},${.15+r()*.25})`;g.lineWidth=.5+r()*1.5;g.beginPath();let y=r()*h;g.moveTo(0,y);for(let x=0;x<=w;x+=16){y+=(r()-.5)*3;g.lineTo(x,y)}g.stroke()}},1.2);
+TX.plaster=tex(256,256,(g,w,h)=>{g.fillStyle='#ffffff';g.fillRect(0,0,w,h);const r=rnd(23);for(let i=0;i<7000;i++){const v=225+r()*30|0;g.fillStyle=`rgba(${v},${v-4},${v-12},.22)`;g.fillRect(r()*w,r()*h,2+r()*3,2+r()*3)}},1.6);
+TX.art=tex(512,512,(g,w,h)=>{g.fillStyle='#e9dfcf';g.fillRect(0,0,w,h);const r=rnd(31);const C=['#c47a52','#7f8a62','#d9b98a','#3f4a52','#b9a58a'];
+  for(let k=0;k<7;k++){g.fillStyle=C[k%C.length];g.globalAlpha=.75;g.beginPath();const x=r()*w,y=r()*h,rad=40+r()*120;if(k%2)g.arc(x,y,rad,0,Math.PI*2);else{g.ellipse(x,y,rad*1.3,rad*.6,r()*3,0,Math.PI*2)}g.fill()}
+  g.globalAlpha=1;g.strokeStyle='#2b2b2b';g.lineWidth=3;g.beginPath();g.moveTo(w*.15,h*.8);g.bezierCurveTo(w*.4,h*.2,w*.6,h*.9,w*.85,h*.3);g.stroke()},.9);
 const S_=(o)=>new THREE.MeshStandardMaterial(o);
-const IM={wall:S_({color:0xe4dccf,roughness:.92}),ceil:S_({color:0xf8f6f1,roughness:.95,side:THREE.DoubleSide}),
+const IM={wall:S_({color:0xeee3d2,roughness:.92,map:TX.plaster}),ceil:S_({color:0xf8f6f1,roughness:.95,side:THREE.DoubleSide}),
  oak:S_({map:TX.oak,roughness:.55}),tile:S_({map:TX.tile,roughness:.45}),marble:S_({map:TX.marble,roughness:.18}),
  linen:S_({color:0xeae3d6,roughness:.95,map:TX.fabric}),duvet:S_({color:0xf4f1ea,roughness:.95,map:TX.fabric}),sofa:S_({color:0x9aa196,roughness:.95,map:TX.fabric}),
  cushion:S_({color:0xc9a77c,roughness:.95,map:TX.fabric}),throw:S_({color:0x6f7a55,roughness:.95,map:TX.fabric}),head:S_({color:0xb9ad98,roughness:.95,map:TX.fabric}),
  walnut:S_({map:TX.walnut,roughness:.45}),sage:S_({color:0x8f9d89,roughness:.5}),white:S_({color:0xf2efe8,roughness:.4}),base:S_({color:0xf6f4ef,roughness:.5}),
  black:S_({color:0x232427,roughness:.35}),rug:S_({map:TX.rug,roughness:1}),leaf:S_({color:0x3f5c33,roughness:.8}),
  pot:S_({color:0xb98262,roughness:.85}),brass:S_({color:0xc9a36a,roughness:.28,metalness:.85}),lampshade:S_({color:0xfff3df,roughness:.9,emissive:0xffd29a,emissiveIntensity:.9}),
- spot:S_({color:0xffffff,emissive:0xfff1d6,emissiveIntensity:1.4}),art1:S_({color:0x2f4a6b,roughness:.8}),art2:S_({color:0xd9a36e,roughness:.8}),
+ spot:S_({color:0xffffff,emissive:0xfff1d6,emissiveIntensity:1.4}),art1:S_({color:0x2f4a6b,roughness:.8}),art2:S_({map:TX.art,roughness:.75}),
  olive:S_({color:0x7f8a62,roughness:.9,map:TX.fabric}),mirror:S_({color:0xcfd8de,roughness:.05,metalness:1}),curtain:S_({color:0xf3eee4,roughness:1,transparent:true,opacity:.82,side:THREE.DoubleSide})};
 let pmremEnv=null;
 function envFor(on){if(on&&!pmremEnv){const pm=new THREE.PMREMGenerator(renderer);pmremEnv=pm.fromScene(new THREE.RoomEnvironment(),.04).texture}
@@ -479,7 +492,7 @@ function buildInterior(a,it){
     else if(k==='pend'){cyl('black',f[1],f[2],.006,f[3],CH,6);const p=new THREE.Mesh(new THREE.SphereGeometry(.17,20,12),IM.lampshade);p.position.set(X(f[1]),y0+f[3],Z(f[2]));interior.add(p)}
     else if(k==='plant'){const s=f[4]||1;for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.IcosahedronGeometry(.24*s,2),IM.leaf);b.position.set(X(f[1]+(i%2-.5)*.18*s),y0+f[3]+.25*s+i*.16*s,Z(f[2]+((i>>1)-.5)*.18*s));interior.add(b)}}});
   Object.entries(G).forEach(([k,list])=>{const m=new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(list),IM[k]);m.receiveShadow=true;interior.add(m)});
-  lights.slice(0,5).forEach(([_,u,v,i])=>{const l=new THREE.PointLight(0xffb978,i*1.15,7.5,2);l.position.set(X(u),y0+CH-.3,Z(v));interior.add(l)});
+  lights.slice(0,6).forEach(([_,u,v,i])=>{const l=new THREE.PointLight(0xffb06a,i*1.3,8,2);l.position.set(X(u),y0+CH-.3,Z(v));interior.add(l)});
   interior.userData={X,Z,y0,CH};
   return interior;
 }
@@ -530,7 +543,7 @@ function tourStep(dt){
   if(tAuto&&curReal&&!realSeen[c]&&Math.abs(tS-ch.s)<.25){realSeen[c]=1;showReal(true);realHold=2.4}
   if($('#tcht').textContent!==ch.ch){$('#tcht').textContent=ch.ch;curReal=realFor(ch.ch);$('#treal').hidden=!curReal;if(realOn&&realHold<=0)showReal(false);const r=tourApt.roomsList.find(r=>r.n.includes(ch.ch.split(' ')[0])||(ch.ch==='כניסה'&&r.n==='כניסה')||(ch.ch==='סלון'&&r.n.startsWith('סלון'))||(ch.ch==='מטבח'&&r.n.startsWith('סלון')));
     $('#tchs').textContent=r?`⁦${r.w.toFixed(1)}×${r.d.toFixed(1)}⁩ מ׳ · דירה ${tourApt.id}`:`דירה ${tourApt.id}`;
-    $('#tchips').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===c))}
+    $('#tchips').querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('on',i===c);if(i===c){const p=b.parentElement;p.scrollTo({left:b.offsetLeft-(p.clientWidth-b.offsetWidth)/2,behavior:FILM?'auto':'smooth'})}})}
   $('#tprog i').style.width=(tS/tour.total*100)+'%';
 }
 
@@ -608,6 +621,7 @@ $('#lform').addEventListener('submit',async e=>{e.preventDefault();if(!selApt)re
   try{await DB.doc('leads/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)).set({name,phone,apt:selApt.id,price:selApt.price,at:Date.now()});
     $('#lform').hidden=true;m.textContent='תודה! נציג יחזור אליך לגבי דירה '+selApt.id+'.';$('#lname').value=$('#lphone').value=''}
   catch(err){m.textContent='לא נשמר. נסו שוב בעוד רגע.'}});
+$('#leadBtn').onclick=()=>{$('#leadBtn').hidden=true;$('#lead').hidden=false;$('#lform').hidden=false;setTimeout(()=>$('#lname').focus(),50)};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function renderAdmin(){const b=$('#ubody');if(!b||!$('#admin').classList.contains('on'))return;if(b.querySelector(':focus'))return;
   let h='';for(let f=NF;f>=1;f--){h+=`<tr class="fl"><td colspan="6">קומה ${f}</td></tr>`;
