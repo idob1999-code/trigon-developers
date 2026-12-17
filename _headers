@@ -1,2 +1,6 @@
 /p/*
   X-Robots-Tag: noindex, nofollow, noarchive
+
+/showcase/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Access-Control-Allow-Origin: *
