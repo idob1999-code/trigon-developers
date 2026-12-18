@@ -150,6 +150,24 @@ header{position:absolute;top:0;right:0;left:0;display:flex;justify-content:space
 .cbtn:disabled{opacity:.45}
 .view{border-radius:14px;overflow:hidden;position:relative;background:#dfe6ec;aspect-ratio:16/9;display:flex;align-items:flex-end}
 .view span{font-size:12px;background:#ffffffcc;margin:8px;border-radius:8px;padding:3px 8px}
+.win{border-radius:14px;overflow:hidden;position:relative;background:#dfe6ec;aspect-ratio:16/9}
+.win img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .25s}
+.win .wtag{position:absolute;top:8px;right:8px;background:#1b1c20cc;color:#fff;font-size:12px;font-weight:700;border-radius:8px;padding:3px 9px}
+.win .wfl{position:absolute;bottom:8px;left:8px;background:#ffffffe6;font-size:13px;font-weight:800;border-radius:8px;padding:3px 9px}
+.wbox{display:flex;flex-direction:column;gap:8px;background:#F6F4EF;border-radius:14px;padding:10px}
+.wbox h4{font-size:15px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.wbox h4 small{font-size:11px;color:#8a8c92;font-weight:500}
+#wr{width:100%;accent-color:#B8860B;direction:ltr}
+.wfull #wr{width:min(90%,700px);accent-color:#E9C46A}
+.win{cursor:zoom-in}
+.wfull{position:fixed;inset:0;z-index:60;background:#0b0c10f2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+.wfull .win{width:min(100%,calc((100vh - 140px)*16/9));cursor:zoom-out}
+.wfull input{width:min(90%,700px)}
+.wfull .wx{position:absolute;top:calc(12px + env(safe-area-inset-top));left:14px;background:#fff;border:0;border-radius:12px;font:inherit;font-weight:700;padding:8px 12px;cursor:pointer}
+.wfull .wcap{color:#fff;font-size:14px;text-align:center}
+.wticks{display:flex;justify-content:space-between;direction:ltr;font-size:11px;color:#8a8c92;margin-top:-4px}
+.wsun{font-size:13px;color:#55575e;line-height:1.45}
+.wsun b{color:#1b1c20}
 .note{font-size:11px;color:#8a8c92}
 #lead{display:none;flex-direction:column;gap:8px}
 #lead.open{display:flex}
@@ -414,7 +432,7 @@ function selectUnit(id){pu=id;zoomTo(id);const _z=$('#p3in');if(_z){_z.dataset.z
    <div class="sub">${RT(u)} · ${FNAME(u.floor)} · כיווני אוויר: ${esc(pu_.air)}</div>
    <div class="cprice">${u.status==='sold'?'נמכרה':moneyFull(u.price)}</div>
    <div class="kpis"><div class="kpi"><b>${u.sqm}</b><span>מ"ר דירה</span></div><div class="kpi"><b>${pu_.balcArea?pu_.balcArea.toFixed(0):esc((u.extra.match(/\d+/)||["—"])[0])}</b><span>${u.type==="garden"?"מ\"ר גינה":u.type==="penthouse"?"מ\"ר גג":"מ\"ר מרפסות"}</span></div><div class="kpi"><b>${u.rooms}</b><span>חדרים</span></div></div>
-   ${hasPlan(u.floor)&&DATA.real?`<div class="view" style="${thumb3(u.id)}"><span>הדירה בהדמיה · ${esc(pu_.air)}</span></div>`:`<div class="view"><span>הנוף מ${FNAME(u.floor)} · ${esc(pu_.air)} · בשלב התלת־ממד</span></div>`}
+   ${hasPlan(u.floor)&&VIEWS[L]?winHtml(u,L):`<div class="view"><span>הנוף מ${FNAME(u.floor)} · ${esc(pu_.air)} · בשלב התלת־ממד</span></div>`}
    <button class="cbtn pri" id="tourB">${hasPlan(u.floor)?'הדירה בתלת־ממד ←':'סיור בדירה ←'}</button>
    <button class="cbtn sec" id="leadB" ${u.status==='sold'?'disabled':''}>מעוניין/ת בדירה הזו</button>
    <button class="cbtn" id="shareB" style="background:#25D366;color:#fff">שליחת הדירה בוואטסאפ</button>
@@ -423,10 +441,28 @@ function selectUnit(id){pu=id;zoomTo(id);const _z=$('#p3in');if(_z){_z.dataset.z
    <div class="note">פרויקט תצוגה של TRIGON · תוכנית, שטחים ומחירים לדוגמה. השטחים מחושבים מהתוכנית.</div>`;
   $('#tourB').onclick=()=>{if(hasPlan(u.floor)&&DATA.real){setMode('3d');const el=$('#p3in');el.dataset.z=el.dataset.z==='1'?'0':'1';zoom3(el.dataset.z==='1'?u.id:null);$('#tourB').textContent=el.dataset.z==='1'?'כל הקומה ←':'הדירה בתלת־ממד ←';innerWidth<=820&&$('#p3d').scrollIntoView({behavior:'smooth'})}else toast('סיור בדירה<br><small style="color:var(--mut)">בפרויקט של היזם · לפי התוכניות</small>')};
   if(!SEEN.includes(u.id))SEEN.push(u.id);try{history.replaceState(null,'','#apt='+u.id)}catch(e){}
-  $('#shareB').onclick=()=>shareApt(u);
+  $('#shareB').onclick=()=>shareApt(u);if($('#wr'))initWin(u,L);
   $('#leadB').onclick=()=>{$('#lead').classList.add('open');$('#leadB').style.display='none';$('#ln').focus()};
   $('#lead').onsubmit=e=>{e.preventDefault();sendLead(u);$('#lead').reset();$('#lead').classList.remove('open');$('#leadB').style.display='';toast(`תודה! הפרטים נשלחו<br><small style="color:var(--mut)">דירה ${esc(u.id)} · צוות המכירות יחזור אליך</small>`)};
 }
+const VIEWS={A:['A_f1','A_f4','A_f6'],B:['B_f1','B_f4','B_f6'],C:['C_f1','C_f4','C_f6'],D:['D_f2','D_f4','D_f8']};
+const SUN={C:'<b>שמש אחר הצהריים ושקיעה</b> בסלון · כ-3.5 שעות ביום בחורף, כ-6.5 בקיץ',B:'<b>שמש בוקר</b> בסלון · כ-3.5 שעות ביום בחורף, כ-6.5 בקיץ',D:'<b>שמש אחר הצהריים ושקיעה + אור צפוני רך</b> · כ-3.5 שעות בחורף, כ-8 בקיץ',A:'<b>אור צפוני רך בלי סנוור</b> כל היום · שמש ישירה רק בבוקר ובערב בקיץ'};
+function winHtml(u,L){const v=VIEWS[L];return `<div class="wbox"><h4>החלון שלך <small>גררו בין הקומות</small></h4>
+  <div class="win" id="win">${v.map((n,i)=>`<img src="src/views/${n}.jpg" alt="הנוף מהסלון" data-i="${i}" style="opacity:${i?0:1}" loading="lazy">`).join('')}<span class="wtag">הנוף מהסלון</span><span class="wfl" id="wfl"></span></div>
+  <input type="range" id="wr" min="1" max="6" step="0.05" value="${u.floor}" aria-label="קומה"><div class="wticks">${[1,2,3,4,5,6].map(n=>`<span>${n}</span>`).join('')}</div>
+  <div class="wsun">☀ ${SUN[L]}</div>
+  <div class="note">הדמיה לדוגמה. בפרויקט של היזם הנוף מצולם ברחפן מהמגרש בגובה כל קומה, ושעות השמש מחושבות מכיוון החלונות.</div></div>`}
+function initWin(u,L){const r=$('#wr'),imgs=[...document.querySelectorAll('#win img')];
+  const upd=()=>{const f=+r.value,t=(f-1)/5,p=t*2;imgs.forEach((im,i)=>{const w=Math.max(0,1-Math.abs(p-i));im.style.opacity=i===0?1:w});
+    // stack: base always visible, upper layers fade in
+    imgs[1].style.opacity=Math.min(1,Math.max(0,p));imgs[2].style.opacity=Math.min(1,Math.max(0,p-1));
+    $('#wfl').textContent='קומה '+Math.round(f)+(Math.round(f)===u.floor?' · הדירה הזו':'')};
+  r.oninput=upd;upd();
+  $('#win').onclick=()=>{const box=$('#win').parentElement;if(document.querySelector('.wfull')){closeW();return}
+    const ov=document.createElement('div');ov.className='wfull';ov.innerHTML=`<button class="wx">סגירה ✕</button><div class="wcap">דירה ${esc(u.id)} · הנוף מהסלון לפי קומה</div>`;
+    const ph=document.createElement('div');ph.id='wph';box.insertBefore(ph,$('#win'));ov.appendChild($('#win'));ov.appendChild(r);document.body.appendChild(ov);
+    ov.querySelector('.wx').onclick=closeW};
+  function closeW(){const ov=document.querySelector('.wfull'),ph=$('#wph');if(!ov||!ph)return;ph.replaceWith($('#win'));$('#win').after(r);ov.remove()}}
 function thumb3(id){const pts=DATA.real[id.slice(-1)];const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   const w=(x1-x0)*1.08,h=(y1-y0)*1.08,ar=(16/9)/(1264/848);let bw=100/w,bh=100/h;const k=Math.max(bw,bh*ar);
   const cx=(x0+x1)/2,cy=(y0+y1)/2;const sx=k*100,sy=k*100/ar;
