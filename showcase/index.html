@@ -255,7 +255,7 @@ body.dimmed .proof{display:none}
     <div class="pl-flr"><button id="plUp" aria-label="קומה למעלה">↑</button><button id="plDn" aria-label="קומה למטה">↓</button></div>
   </div>
   <div class="pl-body">
-    <div class="pl-svgwrap"><div class="vtog"><button id="vw3" class="on">תלת־ממד</button><button id="vw2">תוכנית</button></div><div class="p3d" id="p3d"><div class="p3in" id="p3in"><img src="src/cut_real_v6.jpg" alt="קומה טיפוסית בתלת־ממד"><svg id="p3svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div><div class="p3note">הדמיה · קומה טיפוסית</div></div><svg id="psvg" xmlns="http://www.w3.org/2000/svg"></svg><button id="plAll" class="pl-back" style="position:absolute;bottom:12px;left:12px;font-size:13px">כל הקומה</button></div>
+    <div class="pl-svgwrap"><div class="vtog"><button id="vw3" class="on">תלת־ממד</button><button id="vw2">תוכנית</button></div><div class="p3d" id="p3d"><div class="p3in" id="p3in"><img src="src/cut_real_v7.jpg" alt="קומה טיפוסית בתלת־ממד"><svg id="p3svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div><div class="p3note">הדמיה · קומה טיפוסית</div></div><svg id="psvg" xmlns="http://www.w3.org/2000/svg"></svg><button id="plAll" class="pl-back" style="position:absolute;bottom:12px;left:12px;font-size:13px">כל הקומה</button></div>
     <div class="card" id="card"></div>
   </div>
 </section>
@@ -472,7 +472,7 @@ function selectUnit(id){pu=id;zoomTo(id);const _z=$('#p3in');if(_z){_z.dataset.z
 const VIEWS={A:['A_f1','A_f4','A_f6'],B:['B_f1','B_f4','B_f6'],C:['C_f1','C_f4','C_f6'],D:['D_f2','D_f4','D_f8']};
 const SUN={C:'<b>שמש אחר הצהריים ושקיעה</b> בסלון · כ-3.5 שעות ביום בחורף, כ-6.5 בקיץ',B:'<b>שמש בוקר</b> בסלון · כ-3.5 שעות ביום בחורף, כ-6.5 בקיץ',D:'<b>שמש אחר הצהריים ושקיעה + אור צפוני רך</b> · כ-3.5 שעות בחורף, כ-8 בקיץ',A:'<b>אור צפוני רך בלי סנוור</b> כל היום · שמש ישירה רק בבוקר ובערב בקיץ'};
 function winHtml(u,L){const v=VIEWS[L];return `<div class="wbox"><h4>החלון שלך <small>גררו בין הקומות</small></h4>
-  <div class="win" id="win">${v.map((n,i)=>`<img src="src/views/${n}.jpg" alt="הנוף מהסלון" data-i="${i}" style="opacity:${i?0:1}" loading="lazy">`).join('')}<span class="wtag">הנוף מהסלון</span><span class="wfl" id="wfl"></span></div>
+  <div class="win" id="win">${v.map((n,i)=>`<img src="src/views/${n}.jpg?v=2" alt="הנוף מהסלון" data-i="${i}" style="opacity:${i?0:1}" loading="lazy">`).join('')}<span class="wtag">הנוף מהסלון</span><span class="wfl" id="wfl"></span></div>
   <input type="range" id="wr" min="1" max="6" step="0.05" value="${u.floor}" aria-label="קומה"><div class="wticks">${[1,2,3,4,5,6].map(n=>`<span>${n}</span>`).join('')}</div>
   <div class="wsun">☀ ${SUN[L]}</div>
   <div class="gal">${GAL[L].map((g,i)=>`<button data-g="${i}"><img src="src/int/${g[0]}_t.jpg" alt="${g[1]}" loading="lazy"><span>${g[1]}</span></button>`).join('')}</div>
@@ -498,7 +498,7 @@ function thumb3(id){const pts=DATA.real[id.slice(-1)];const xs=pts.map(p=>p[0]),
   const w=(x1-x0)*1.08,h=(y1-y0)*1.08,ar=(16/9)/(1264/848);let bw=100/w,bh=100/h;const k=Math.max(bw,bh*ar);
   const cx=(x0+x1)/2,cy=(y0+y1)/2;const sx=k*100,sy=k*100/ar;
   const px=(cx/100*sx-50)/(sx-100)*100,py=(cy/100*sy-50)/(sy-100)*100;
-  return `background:url(src/cut_real_v6.jpg) ${Math.max(0,Math.min(100,px))}% ${Math.max(0,Math.min(100,py))}%/${sx}% ${sy}% no-repeat`}
+  return `background:url(src/cut_real_v7.jpg) ${Math.max(0,Math.min(100,px))}% ${Math.max(0,Math.min(100,py))}%/${sx}% ${sy}% no-repeat`}
 const SEEN=[];
 function deepLink(){const m=(location.hash||'').match(/apt=(\d)([A-D])/);if(!m)return;const f=+m[1],id=m[1]+m[2];if(!U.find(x=>x.id===id))return;openFloor(f);setTimeout(()=>{openPlan(f,id)},500)}
 function shareApt(u){const url=location.origin+location.pathname+'#apt='+u.id;
