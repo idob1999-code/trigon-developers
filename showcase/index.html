@@ -166,6 +166,14 @@ header{position:absolute;top:0;right:0;left:0;display:flex;justify-content:space
 .wfull .wx{position:absolute;top:calc(12px + env(safe-area-inset-top));left:14px;background:#fff;border:0;border-radius:12px;font:inherit;font-weight:700;padding:8px 12px;cursor:pointer}
 .wfull .wcap{color:#fff;font-size:14px;text-align:center}
 .wticks{display:flex;justify-content:space-between;direction:ltr;font-size:11px;color:#8a8c92;margin-top:-4px}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.gal button{border:0;padding:0;border-radius:10px;overflow:hidden;cursor:zoom-in;position:relative;aspect-ratio:16/9;background:#ddd}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.gal span{position:absolute;bottom:4px;right:4px;background:#ffffffe6;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px}
+.wfull .gimg{width:min(100%,calc((100vh - 160px)*16/9));border-radius:14px;display:block}
+.wfull .gnav{display:flex;gap:8px}
+.wfull .gnav button{background:#ffffff1f;color:#fff;border:1px solid #ffffff33;border-radius:10px;font:inherit;font-size:14px;padding:8px 14px;cursor:pointer}
+.wfull .gnav button.on{background:#fff;color:#1b1c20}
 .wsun{font-size:13px;color:#55575e;line-height:1.45}
 .wsun b{color:#1b1c20}
 .note{font-size:11px;color:#8a8c92}
@@ -441,7 +449,7 @@ function selectUnit(id){pu=id;zoomTo(id);const _z=$('#p3in');if(_z){_z.dataset.z
    <div class="note">פרויקט תצוגה של TRIGON · תוכנית, שטחים ומחירים לדוגמה. השטחים מחושבים מהתוכנית.</div>`;
   $('#tourB').onclick=()=>{if(hasPlan(u.floor)&&DATA.real){setMode('3d');const el=$('#p3in');el.dataset.z=el.dataset.z==='1'?'0':'1';zoom3(el.dataset.z==='1'?u.id:null);$('#tourB').textContent=el.dataset.z==='1'?'כל הקומה ←':'הדירה בתלת־ממד ←';innerWidth<=820&&$('#p3d').scrollIntoView({behavior:'smooth'})}else toast('סיור בדירה<br><small style="color:var(--mut)">בפרויקט של היזם · לפי התוכניות</small>')};
   if(!SEEN.includes(u.id))SEEN.push(u.id);try{history.replaceState(null,'','#apt='+u.id)}catch(e){}
-  $('#shareB').onclick=()=>shareApt(u);if($('#wr'))initWin(u,L);
+  $('#shareB').onclick=()=>shareApt(u);if($('#wr'))initWin(u,L);document.querySelectorAll('.gal button').forEach(b=>b.onclick=()=>openGal(u,L,+b.dataset.g));
   $('#leadB').onclick=()=>{$('#lead').classList.add('open');$('#leadB').style.display='none';$('#ln').focus()};
   $('#lead').onsubmit=e=>{e.preventDefault();sendLead(u);$('#lead').reset();$('#lead').classList.remove('open');$('#leadB').style.display='';toast(`תודה! הפרטים נשלחו<br><small style="color:var(--mut)">דירה ${esc(u.id)} · צוות המכירות יחזור אליך</small>`)};
 }
@@ -451,7 +459,14 @@ function winHtml(u,L){const v=VIEWS[L];return `<div class="wbox"><h4>החלון 
   <div class="win" id="win">${v.map((n,i)=>`<img src="src/views/${n}.jpg" alt="הנוף מהסלון" data-i="${i}" style="opacity:${i?0:1}" loading="lazy">`).join('')}<span class="wtag">הנוף מהסלון</span><span class="wfl" id="wfl"></span></div>
   <input type="range" id="wr" min="1" max="6" step="0.05" value="${u.floor}" aria-label="קומה"><div class="wticks">${[1,2,3,4,5,6].map(n=>`<span>${n}</span>`).join('')}</div>
   <div class="wsun">☀ ${SUN[L]}</div>
+  <div class="gal">${GAL[L].map((g,i)=>`<button data-g="${i}"><img src="src/int/${g[0]}_t.jpg" alt="${g[1]}" loading="lazy"><span>${g[1]}</span></button>`).join('')}</div>
   <div class="note">הדמיה לדוגמה. בפרויקט של היזם הנוף מצולם ברחפן מהמגרש בגובה כל קומה, ושעות השמש מחושבות מכיוון החלונות.</div></div>`}
+const GAL={A:[['A_f4','סלון'],['A_bed','חדר הורים'],['A_balc','מרפסת']],B:[['B_f4','סלון'],['B_bed','חדר הורים'],['B_balc','מרפסת']],C:[['C_f4','סלון'],['C_bed','חדר הורים'],['C_balc','מרפסת']],D:[['D_f4','סלון'],['D_bed','חדר הורים'],['D_balc','מרפסת']]};
+function galSrc(n){return /_f\d$/.test(n)?`src/views/${n}.jpg`:`src/int/${n}.jpg`}
+function openGal(u,L,i){const g=GAL[L];const ov=document.createElement('div');ov.className='wfull';
+  const draw=()=>{ov.innerHTML=`<button class="wx">סגירה ✕</button><div class="wcap">דירה ${esc(u.id)} · ${g[i][1]}</div><img class="gimg" src="${galSrc(g[i][0])}" alt="${g[i][1]}"><div class="gnav">${g.map((x,k)=>`<button data-k="${k}" class="${k===i?'on':''}">${x[1]}</button>`).join('')}</div><div class="wcap" style="font-size:12px;opacity:.7">הדמיה לדוגמה · לפי התוכנית</div>`;
+    ov.querySelector('.wx').onclick=()=>ov.remove();ov.querySelectorAll('.gnav button').forEach(b=>b.onclick=()=>{i=+b.dataset.k;draw()})};
+  draw();document.body.appendChild(ov)}
 function initWin(u,L){const r=$('#wr'),imgs=[...document.querySelectorAll('#win img')];
   const upd=()=>{const f=+r.value,t=(f-1)/5,p=t*2;imgs.forEach((im,i)=>{const w=Math.max(0,1-Math.abs(p-i));im.style.opacity=i===0?1:w});
     // stack: base always visible, upper layers fade in
