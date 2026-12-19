@@ -504,7 +504,7 @@ function selectUnit(id){pu=id;zoomTo(id);const _z=$('#p3in');if(_z){_z.dataset.z
    <form id="lead"><input id="ln" placeholder="שם" autocomplete="name" required><input id="lp" placeholder="טלפון" inputmode="tel" autocomplete="tel" required><button class="cbtn pri" type="submit">שליחה לצוות המכירות</button></form>
    <div class="rooms">${pu_.rooms.filter(r=>r.k!=='hall'&&r.a).map(r=>`<span>${esc(r.n)}</span><span>${r.a} מ"ר</span>`).join('')}</div>
    <div class="note">פרויקט תצוגה של TRIGON · תוכנית, שטחים ומחירים לדוגמה. השטחים מחושבים מהתוכנית.</div>`;
-  $('#tourB').onclick=()=>enterApt(u);
+  $('#tourB').onclick=()=>{if(u.id==='PH'){location.href='tour_ph/index.html?go'}else enterApt(u)};
   if(!SEEN.includes(u.id))SEEN.push(u.id);try{history.replaceState(null,'','#apt='+u.id)}catch(e){}
   $('#shareB').onclick=()=>shareApt(u);if($('#wr'))initWin(u,L);document.querySelectorAll('.gal button').forEach(b=>b.onclick=()=>openGal(u,L,+b.dataset.g));
   $('#leadB').onclick=()=>{$('#lead').classList.add('open');$('#leadB').style.display='none';$('#ln').focus()};

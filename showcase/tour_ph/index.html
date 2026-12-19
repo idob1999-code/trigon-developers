@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>THE WHITE · סיור בפנטהאוז</title>
+<meta name="claude:search" content="A first-person walk through a penthouse apartment, built from the architect's floor plans. Scroll or swipe to walk from the front door through every room to the roof terraces, drag to look around, and jump to any room from the chapter bar or the mini-map. Virtual property tour, real-estate walkthrough.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="walk.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<div id="stage" aria-label="סיור בגוף ראשון בפנטהאוז"></div>
+
+<header class="top">
+  <div class="brand"><img src="assets/trigon_nav.webp" alt="TRIGON 361°"><span>THE WHITE · סיור בפנטהאוז</span></div>
+  <div class="tools">
+    <a id="t-back" href="../#apt=PH" style="display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:34px;border-radius:17px;background:#fff;color:#111;font-weight:700;text-decoration:none;padding:0 12px">✕</a>
+    <button id="t-real" type="button" aria-pressed="true" hidden>מציאות</button>
+    <button id="t-dims" type="button" aria-pressed="true">מידות</button>
+    <button id="t-map" type="button" aria-pressed="true">מפה</button>
+  </div>
+</header>
+
+<section id="caption" class="caption" aria-live="polite" hidden>
+  <p class="floor" id="c-floor"></p>
+  <h2 id="c-title"></h2>
+  <p class="dims" id="c-dims"></p>
+</section>
+
+<figure id="map" class="map">
+  <canvas id="map-canvas" width="360" height="420" aria-label="מפת הקומה. לחיצה על חדר מובילה אליו"></canvas>
+  <figcaption id="map-floor">פנטהאוז · קומה 8</figcaption>
+</figure>
+
+<footer class="bottom">
+  <div class="row">
+    <button id="play" type="button" class="play" aria-label="הליכה אוטומטית">▶</button>
+    <div id="chapters" class="chapters" role="list"></div>
+  </div>
+  <div id="bar" class="bar" role="slider" aria-label="התקדמות בסיור" aria-valuemin="0" aria-valuemax="100" tabindex="0"><div id="bar-fill"></div><div id="bar-ticks"></div></div>
+  <p class="note">פרויקט תצוגה של TRIGON · הדמיה לפי התוכנית. ריהוט, חומרים ונוף: לדוגמה.</p>
+</footer>
+
+<div id="intro" class="intro">
+  <img src="assets/cover.jpg" alt="הדמיית הסלון">
+  <div class="intro-card">
+    <p class="kicker">TRIGON 361° · SEE BEYOND</p>
+    <h1>הפנטהאוז · THE WHITE</h1>
+    <p>נכנסים מהדלת, עוברים בסלון ובמטבח, יוצאים לגג עם הבריכה ומסיימים בסוויטת ההורים.</p>
+    <ul class="how">
+      <li><b>גוללים</b> או מחליקים למעלה כדי ללכת</li>
+      <li><b>גוררים</b> הצידה כדי להסתכל מסביב</li>
+      <li><b>לוחצים</b> על חדר כדי להגיע אליו</li>
+    </ul>
+    <button id="enter" type="button">כניסה לדירה</button>
+    <p id="status" class="status" role="status"></p>
+  </div>
+</div>
+
+<script type="module" src="walk.js"></script>
+</body>
+</html>
