@@ -17,6 +17,7 @@
   <div class="brand"><img src="assets/trigon_nav.webp" alt="TRIGON 361°"><span>THE WHITE · סיור בפנטהאוז</span></div>
   <div class="tools">
     <a id="t-back" href="../#apt=PH" style="display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:34px;border-radius:17px;background:#fff;color:#111;font-weight:700;text-decoration:none;padding:0 12px">✕</a>
+    <button id="t-film" type="button">▶ סרטון</button>
     <button id="t-real" type="button" aria-pressed="true" hidden>מציאות</button>
     <button id="t-dims" type="button" aria-pressed="true">מידות</button>
     <button id="t-map" type="button" aria-pressed="true">מפה</button>
@@ -55,10 +56,20 @@
       <li><b>לוחצים</b> על חדר כדי להגיע אליו</li>
     </ul>
     <button id="enter" type="button">כניסה לדירה</button>
+    <button id="film2" type="button" style="margin-top:8px;background:transparent;color:#fff;border:1px solid #fff6">▶ סרטון הדירה</button>
     <p id="status" class="status" role="status"></p>
   </div>
 </div>
 
+<div id="filmbox" style="position:fixed;inset:0;z-index:20;background:#000;display:none;align-items:center;justify-content:center">
+  <video id="filmv" src="assets/ph_film.mp4" playsinline controls style="width:100%;max-height:100%"></video>
+  <button id="filmx" type="button" style="position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:40px;height:40px;border-radius:12px;border:0;background:#fff;font-size:18px;font-weight:700">✕</button>
+</div>
+<script>
+(()=>{const box=document.getElementById('filmbox'),v=document.getElementById('filmv');
+const open=()=>{box.style.display='flex';v.currentTime=0;v.play().catch(()=>{})},close=()=>{v.pause();box.style.display='none'};
+document.getElementById('t-film').onclick=open;document.getElementById('film2').onclick=open;document.getElementById('filmx').onclick=close;v.onended=close})();
+</script>
 <script type="module" src="walk.js"></script>
 </body>
 </html>
