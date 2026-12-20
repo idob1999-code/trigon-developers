@@ -192,6 +192,12 @@ function book(){const u=sel;let when='';$('#mbox').innerHTML=`<h4>תיאום ב�
   $('#mod').classList.add('open')}
 $('#mod').onclick=e=>{if(e.target.id==='mod')$('#mod').classList.remove('open')};
 addEventListener('resize',layout);
+const CSV='https://docs.google.com/spreadsheets/d/1rlmq3sgpDIhLcIgPTKzEZu2wnI6oo-QJppef_SBWjhg/gviz/tq?tqx=out:csv';
+async function sync(){try{const t=await (await fetch(CSV+'&t='+Date.now(),{cache:'no-store'})).text();
+  const rows=t.trim().split('\n').map(l=>l.match(/("([^"]|"")*"|[^,]*)/g).filter((x,i)=>i%2===0).map(x=>x.replace(/^"|"$/g,'').replace(/""/g,'"')));
+  const h=rows.shift(),iA=h.indexOf('דירה'),iP=h.indexOf('מחיר'),iS=h.indexOf('סטטוס'),MAP={'זמינה':'available','שמורה':'reserved','נמכרה':'sold'};
+  rows.forEach(r=>{const u=D.units.find(x=>x.id===r[iA]);if(!u)return;if(+r[iP])u.price=+r[iP];if(MAP[r[iS]])u.status=MAP[r[iS]]});sheet()}catch(e){}}
+sync();setInterval(sync,60000);
 const h=(location.hash||'').slice(1);const hu=D.units.find(u=>u.id===h);hu?go(hu.floor,hu.id):go(/^f\d$/.test(h)?+h[1]:4);
 </script>
 </body>
