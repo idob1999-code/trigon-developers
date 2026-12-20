@@ -411,7 +411,8 @@ function moveTip(e){const t=$('#tip');let x=e.clientX+18,y=e.clientY-20;if(x+200
 function unhover(f){polys[f].classList.remove('hot');$('#tip').classList.remove('show')}
 
 /* panel */
-function floorClick(f){if(!ready)return;
+function D1(f){const U=DATA.units?DATA.units.filter(u=>u.floor===f):[];return U.length===1?U[0].id:'f'+f}
+function floorClick(f){if(!ready)return;location.href='v2/#'+(D1(f));return;
   if(hasPlan(f)&&DATA.real){sel=f;FLOORS.forEach(x=>polys[x].classList.toggle('sel',x===f));$('#tip').classList.remove('show');
     setTimeout(()=>{pmode='3d';openPlan(f,null);FLOORS.forEach(x=>polys[x].classList.remove('sel'))},260)}
   else openFloor(f)}
@@ -556,7 +557,7 @@ function thumb3(id){const pts=DATA.real[id.slice(-1)];const xs=pts.map(p=>p[0]),
   const px=(cx/100*sx-50)/(sx-100)*100,py=(cy/100*sy-50)/(sy-100)*100;
   return `background:url(${CUT}) ${Math.max(0,Math.min(100,px))}% ${Math.max(0,Math.min(100,py))}%/${sx}% ${sy}% no-repeat`}
 const SEEN=[];
-function deepLink(){const m=(location.hash||'').match(/apt=(\w+)/);if(!m)return;const id=m[1].toUpperCase(),u_=U.find(x=>x.id===id);if(!u_)return;const f=u_.floor;openFloor(f);setTimeout(()=>{openPlan(f,id)},500)}
+function deepLink(){const m=(location.hash||'').match(/apt=(\w+)/);if(!m)return;location.replace('v2/#'+m[1].toUpperCase());return;const id=m[1].toUpperCase(),u_=U.find(x=>x.id===id);if(!u_)return;const f=u_.floor;openFloor(f);setTimeout(()=>{openPlan(f,id)},500)}
 function shareApt(u){const url=location.origin+location.pathname+'#apt='+u.id;
   const txt=`דירה ${u.id} · ${RT(u)} · ${u.sqm} מ"ר · ${FNAME(u.floor)}\n${u.status==='sold'?'':moneyFull(u.price)+'\n'}THE WHITE · פרויקט תצוגה של TRIGON\n${url}`;
   if(navigator.share&&innerWidth<=820){navigator.share({title:'דירה '+u.id+' · THE WHITE',text:txt}).catch(()=>{})}else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')}

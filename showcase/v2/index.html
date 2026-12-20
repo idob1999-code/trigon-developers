@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>THE WHITE · תצוגת דירות</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120f0c;--ink:#f4ede4;--mute:#a99c8d;--line:#ffffff1f;--glass:#1b1612cc;--acc:#d8b67a}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Heebo,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.app{position:fixed;inset:0;display:flex;flex-direction:column}
+/* header */
+.hd{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;z-index:5}
+.brand{flex:1;min-width:0}.brand b{display:block;font-size:13px;letter-spacing:.18em;font-weight:700}.brand span{display:block;font-size:11px;color:var(--mute);letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.book{background:#f4ede4;color:#15110d;border-radius:999px;padding:8px 14px;font-weight:700;font-size:12.5px;letter-spacing:.04em;white-space:nowrap}
+.bar{display:flex;align-items:center;gap:8px;padding:0 14px 8px;z-index:5}
+.tabs{display:flex;background:#ffffff12;border:1px solid var(--line);border-radius:999px;padding:3px}
+.tabs button{padding:6px 12px;border-radius:999px;font-size:12.5px;color:var(--mute);font-weight:500}
+.tabs button.on{background:#f4ede4;color:#15110d}
+.flbtn{margin-inline-start:auto;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;background:#ffffff0d;white-space:nowrap}
+.flbtn small{color:var(--mute);margin-inline-end:6px}
+.menu{position:absolute;top:calc(100px + env(safe-area-inset-top));left:14px;z-index:20;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;padding:8px;min-width:230px;display:none;max-height:60vh;overflow:auto}
+.menu.open{display:block}
+.menu h6{font-size:10.5px;letter-spacing:.14em;color:var(--mute);font-weight:500;padding:6px 10px}
+.menu button{display:flex;justify-content:space-between;width:100%;padding:9px 10px;border-radius:10px;font-size:14px}
+.menu button span{color:var(--mute);font-size:12px}
+.menu button.on{background:#f4ede4;color:#15110d}.menu button.on span{color:#6b5f54}
+/* stage */
+.stage{position:relative;flex:1;overflow:hidden;touch-action:pan-y}
+.world{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.world img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none;transition:filter .8s}
+.world svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.zn{fill:transparent;stroke:transparent;cursor:pointer}
+.zn.other:hover,.zn.other:active{fill:#ffffff14}
+.zn.sel{fill:none;stroke:#f4ede4;stroke-width:.25;stroke-dasharray:1 .8;vector-effect:none}
+.ulab{position:absolute;transform:translate(-50%,-50%);background:#120f0cb0;border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-size:11px;letter-spacing:.06em;pointer-events:none;white-space:nowrap}
+.dot{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:#120f0c99;border:1.5px solid #f4ede4cc;font-size:11.5px;font-weight:700;letter-spacing:.04em;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:pop .5s backwards}
+.dot:after{content:'';position:absolute;inset:-7px;border-radius:50%;border:1px solid #f4ede455;animation:ring 2.4s infinite}
+@keyframes ring{0%{transform:scale(.8);opacity:1}100%{transform:scale(1.5);opacity:0}}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}
+.night .world img{filter:brightness(.42) saturate(.75) hue-rotate(-8deg) contrast(1.05)}
+.glow{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .8s;mix-blend-mode:screen}
+.night .glow{opacity:1}
+.dn{position:absolute;top:10px;right:12px;z-index:4;display:flex;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:3px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.dn button{width:34px;height:30px;border-radius:999px;font-size:15px;opacity:.6}.dn button.on{background:#f4ede4;opacity:1}
+.note{position:absolute;bottom:8px;right:12px;font-size:10.5px;color:#ffffffa0;z-index:3;letter-spacing:.04em}
+/* unit sheet */
+.sheet{padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:linear-gradient(#120f0c,#0d0b09);z-index:5}
+.srow{display:flex;align-items:baseline;gap:10px}
+.srow h2{font-size:20px;font-weight:800}.st{font-size:11px;border-radius:999px;padding:2px 8px;background:#3f6b4a;color:#dff2e3}.st.reserved{background:#7a5a24;color:#fbe9c8}.st.sold{background:#5b2b2b;color:#f6d6d6}
+.price{margin-inline-start:auto;font-size:18px;font-weight:700;color:var(--acc)}
+.meta{color:var(--mute);font-size:12.5px;margin:2px 0 10px}
+.acts{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.acts::-webkit-scrollbar{display:none}
+.acts button{flex:none;border:1px solid var(--line);background:#ffffff0d;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:500;white-space:nowrap}
+.acts button.pri{background:#f4ede4;color:#15110d;border-color:#f4ede4;font-weight:700}
+/* room card */
+.card{position:fixed;inset:0;z-index:30;background:#000;display:none}
+.card.open{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0}}
+.card .ph{position:absolute;inset:0;overflow:hidden}
+.card .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s}
+.card .ph:after{content:'';position:absolute;inset:0;background:linear-gradient(#0008,#0000 22%,#0000 55%,#000d)}
+.dial{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:2;display:flex;align-items:center;gap:10px}
+.dial svg{width:54px;height:54px}
+.dial b{font-size:22px;font-weight:300}.dial small{display:block;font-size:9.5px;letter-spacing:.14em;color:#ffffffa8}
+.cx{position:absolute;top:calc(16px + env(safe-area-inset-top));left:14px;z-index:2;width:38px;height:38px;border-radius:50%;background:#ffffff26;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:16px}
+.cbot{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:12px}
+.cbot .t{flex:1;min-width:0}.cbot small{font-size:10.5px;letter-spacing:.14em;color:#ffffffb0}
+.cbot h3{font-size:26px;font-weight:700;line-height:1.1;margin-top:2px}.cbot p{font-size:13px;color:#ffffffc0}
+.nav{position:absolute;top:50%;z-index:2;width:40px;height:40px;border-radius:50%;background:#ffffff1f;font-size:18px;transform:translateY(-50%)}
+.nav.p{right:10px}.nav.n{left:10px}
+.drag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;font-size:12px;background:#0008;border-radius:999px;padding:6px 12px;pointer-events:none;transition:opacity .5s}
+.tag{position:absolute;top:calc(74px + env(safe-area-inset-top));right:16px;z-index:2;font-size:10px;background:#ffffff1f;border-radius:6px;padding:2px 7px;color:#ffffffc8}
+/* booking */
+.mod{position:fixed;inset:0;z-index:40;background:#000a;display:none;align-items:flex-end;justify-content:center}
+.mod.open{display:flex}
+.mbox{width:100%;max-width:460px;background:#1b1612;border:1px solid var(--line);border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}
+.mbox h4{font-size:20px;margin-bottom:2px}.mbox p{color:var(--mute);font-size:13px;margin-bottom:14px}
+.mbox input{width:100%;background:#ffffff0d;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink);font:inherit;margin-bottom:10px}
+.chips{display:flex;gap:8px;margin-bottom:14px}.chips button{flex:1;border:1px solid var(--line);border-radius:10px;padding:9px;font-size:13px}.chips button.on{background:#f4ede4;color:#15110d}
+.send{width:100%;background:#f4ede4;color:#15110d;border-radius:14px;padding:13px;font-weight:800}
+.ok{text-align:center;padding:16px 0}
+.video{position:fixed;inset:0;z-index:35;background:#000;display:none}.video.open{display:block}
+.video video{width:100%;height:100%;object-fit:cover}
+@media (min-width:900px){.app{max-width:1280px;margin:auto}.sheet{display:flex;align-items:center;gap:20px}.sheet .meta{margin:0}.acts{margin-inline-start:auto}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="hd"><a href="../" class="bk" aria-label="חזרה לבניין" style="color:var(--ink);text-decoration:none;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:7px 11px;white-space:nowrap">→ בניין</a><div class="brand"><b>THE WHITE</b><span id="sub">תל אביב · פרויקט תצוגה של TRIGON</span></div><button class="book" id="bookTop">תיאום ביקור</button></div>
+  <div class="bar">
+    <div class="tabs" id="tabs"><button data-t="res" class="on">דירות</button><button data-t="ph">פנטהאוז</button><button data-t="arr">הגעה</button></div>
+    <button class="flbtn" id="flbtn"><small>קומה</small><b id="fllab">4</b> ▾</button>
+  </div>
+  <div class="menu" id="menu"></div>
+  <div class="stage" id="stage">
+    <div class="world" id="world"><img id="img" alt="חתך מרוהט של הקומה"><div class="glow" id="glow"></div><svg id="svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg><div id="pins"></div></div>
+    <div class="dn" id="dn"><button data-m="day" class="on" aria-label="יום">☀︎</button><button data-m="night" aria-label="לילה">☾</button></div>
+    <div class="note">הדמיה לדוגמה · מחירים לדוגמה</div>
+  </div>
+  <div class="sheet" id="sheet"></div>
+</div>
+<div class="card" id="card">
+  <div class="ph" id="cph"><img id="cimg" alt=""></div>
+  <button class="cx" id="cx" aria-label="סגירה">✕</button>
+  <div class="dial"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="#0006" stroke="#ffffff40"/><path id="arc" fill="#ffffffd0"/><circle cx="27" cy="27" r="3" fill="#fff"/></svg><div><b id="deg">90°</b><small>מתוך 180° · מבט</small></div></div>
+  <div class="tag">הדמיה לדוגמה</div>
+  <button class="nav p" id="prv" aria-label="החדר הקודם">›</button><button class="nav n" id="nxt" aria-label="החדר הבא">‹</button>
+  <div class="drag" id="drag">גררו כדי להסתובב בחדר</div>
+  <div class="cbot"><div class="t"><small id="ckick"></small><h3 id="ctitle"></h3><p id="csub"></p></div><button class="book" id="bookCard">תיאום ביקור</button></div>
+</div>
+<div class="video" id="video"><video id="vid" playsinline controls></video><button class="cx" id="vx" aria-label="סגירה">✕</button></div>
+<div class="mod" id="mod"><div class="mbox" id="mbox"></div></div>
+<script>
+const D={"units": [{"id": "G1", "floor": 0, "rooms": 5, "sqm": 167, "price": 6450000, "status": "available", "type": "garden", "extra": "גינה 59 מ\"ר"}, {"id": "G2", "floor": 0, "rooms": 4, "sqm": 165, "price": 5390000, "status": "sold", "type": "garden", "extra": "גינה 62 מ\"ר"}, {"id": "1A", "floor": 1, "rooms": 3, "sqm": 77, "price": 3450000, "status": "sold", "type": "", "extra": "מרפסת 5 מ\"ר", "air": "צפון, מזרח"}, {"id": "1B", "floor": 1, "rooms": 3, "sqm": 88, "price": 4350000, "status": "available", "type": "", "extra": "מרפסת 7 מ\"ר", "air": "דרום, מזרח"}, {"id": "1C", "floor": 1, "rooms": 3, "sqm": 94, "price": 4500000, "status": "reserved", "type": "", "extra": "2 מרפסות 12 מ\"ר", "air": "מערב, דרום"}, {"id": "1D", "floor": 1, "rooms": 3, "sqm": 126, "price": 5440000, "status": "available", "type": "", "extra": "2 מרפסות 14 מ\"ר", "air": "מערב, צפון"}, {"id": "2A", "floor": 2, "rooms": 3, "sqm": 77, "price": 3540000, "status": "available", "type": "", "extra": "מרפסת 5 מ\"ר", "air": "צפון, מזרח"}, {"id": "2B", "floor": 2, "rooms": 3, "sqm": 88, "price": 4440000, "status": "sold", "type": "", "extra": "מרפסת 7 מ\"ר", "air": "דרום, מזרח"}, {"id": "2C", "floor": 2, "rooms": 3, "sqm": 94, "price": 4580000, "status": "available", "type": "", "extra": "2 מרפסות 12 מ\"ר", "air": "מערב, דרום"}, {"id": "2D", "floor": 2, "rooms": 3, "sqm": 126, "price": 5520000, "status": "sold", "type": "", "extra": "2 מרפסות 14 מ\"ר", "air": "מערב, צפון"}, {"id": "3A", "floor": 3, "rooms": 3, "sqm": 77, "price": 3620000, "status": "available", "type": "", "extra": "מרפסת 5 מ\"ר", "air": "צפון, מזרח"}, {"id": "3B", "floor": 3, "rooms": 3, "sqm": 88, "price": 4520000, "status": "available", "type": "", "extra": "מרפסת 7 מ\"ר", "air": "דרום, מזרח"}, {"id": "3C", "floor": 3, "rooms": 3, "sqm": 94, "price": 4670000, "status": "sold", "type": "", "extra": "2 מרפסות 12 מ\"ר", "air": "מערב, דרום"}, {"id": "3D", "floor": 3, "rooms": 3, "sqm": 126, "price": 5610000, "status": "reserved", "type": "", "extra": "2 מרפסות 14 מ\"ר", "air": "מערב, צפון"}, {"id": "4A", "floor": 4, "rooms": 3, "sqm": 77, "price": 3700000, "status": "sold", "type": "", "extra": "מרפסת 5 מ\"ר", "air": "צפון, מזרח"}, {"id": "4B", "floor": 4, "rooms": 3, "sqm": 88, "price": 4600000, "status": "available", "type": "", "extra": "מרפסת 7 מ\"ר", "air": "דרום, מזרח"}, {"id": "4C", "floor": 4, "rooms": 3, "sqm": 94, "price": 4750000, "status": "available", "type": "", "extra": "2 מרפסות 12 מ\"ר", "air": "מערב, דרום"}, {"id": "4D", "floor": 4, "rooms": 3, "sqm": 126, "price": 5690000, "status": "available", "type": "", "extra": "2 מרפסות 14 מ\"ר", "air": "מערב, צפון"}, {"id": "5A", "floor": 5, "rooms": 3, "sqm": 77, "price": 3780000, "status": "reserved", "type": "", "extra": "מרפסת 5 מ\"ר", "air": "צפון, מזרח"}, {"id": "5B", "floor": 5, "rooms": 3, "sqm": 88, "price": 4680000, "status": "sold", "type": "", "extra": "מרפסת 7 מ\"ר", "air": "דרום, מזרח"}, {"id": "5C", "floor": 5, "rooms": 3, "sqm": 94, "price": 4830000, "status": "available", "type": "", "extra": "2 מרפסות 12 מ\"ר", "air": "מערב, דרום"}, {"id": "5D", "floor": 5, "rooms": 3, "sqm": 126, "price": 5770000, "status": "available", "type": "", "extra": "2 מרפסות 14 מ\"ר", "air": "מערב, צפון"}, {"id": "6A", "floor": 6, "rooms": 3, "sqm": 77, "price": 3870000, "status": "available", "type": "", "extra": "מרפסת 5 מ\"ר", "air": "צפון, מזרח"}, {"id": "6B", "floor": 6, "rooms": 3, "sqm": 88, "price": 4770000, "status": "available", "type": "", "extra": "מרפסת 7 מ\"ר", "air": "דרום, מזרח"}, {"id": "6C", "floor": 6, "rooms": 3, "sqm": 94, "price": 4920000, "status": "sold", "type": "", "extra": "2 מרפסות 12 מ\"ר", "air": "מערב, דרום"}, {"id": "6D", "floor": 6, "rooms": 3, "sqm": 126, "price": 5860000, "status": "available", "type": "", "extra": "2 מרפסות 14 מ\"ר", "air": "מערב, צפון"}, {"id": "7A", "floor": 7, "rooms": 3, "sqm": 77, "price": 3990000, "status": "available", "type": "", "extra": "מרפסת 5 מ\"ר"}, {"id": "7B", "floor": 7, "rooms": 3, "sqm": 88, "price": 4040000, "status": "sold", "type": "", "extra": "מרפסת גג 94 מ\"ר"}, {"id": "7C", "floor": 7, "rooms": 3, "sqm": 126, "price": 6290000, "status": "available", "type": "", "extra": "מרפסת 7 מ\"ר"}, {"id": "PH", "floor": 8, "rooms": 5, "sqm": 203, "price": 12900000, "status": "available", "type": "penthouse", "extra": "גג 181 מ\"ר עם בריכה"}], "F": {"typ": {"img": "src/cut_real_v7.jpg", "real": {"C": [[40.94, 75.94], [5.02, 75.94], [13.46, 44.86], [42.63, 44.86]], "C_lab": [32.41, 65.63], "B": [[42.63, 44.86], [13.46, 44.86], [19.07, 24.17], [42.76, 24.17], [41.72, 40.69], [42.85, 40.69]], "B_lab": [35.94, 29.72], "D": [[42.1, 54.65], [60.88, 54.65], [60.01, 43.26], [85.95, 43.26], [94.82, 75.94], [40.94, 75.94]], "D_lab": [76.68, 64.57], "A": [[60.01, 43.26], [58.56, 24.17], [80.78, 24.17], [85.95, 43.26]], "A_lab": [72.4, 39.94]}}, "0": {"img": "src/cut_real_f0.jpg", "real": {"1": [[62.49, 75.94], [57.7, 12.91], [77.72, 12.91], [94.82, 75.94]], "1_lab": [76.68, 64.57], "2": [[22.12, 12.91], [43.47, 12.91], [42.24, 32.42], [33.25, 32.43], [31.98, 41.68], [37.1, 41.71], [36.6, 47.04], [42.51, 47.04], [40.94, 75.94], [5.02, 75.94]], "2_lab": [24.54, 66.35]}}, "7": {"img": "src/cut_real_f7.jpg", "real": {"A": [[60.01, 43.26], [58.56, 24.17], [80.78, 24.17], [85.95, 43.26]], "A_lab": [72.4, 39.94], "B": [[19.07, 24.18], [42.76, 24.17], [41.72, 40.67], [42.85, 40.69], [40.94, 75.94], [5.02, 75.94]], "B_lab": [35.94, 29.72], "C": [[42.1, 54.66], [60.86, 54.65], [60.01, 43.26], [85.95, 43.26], [94.82, 75.94], [40.94, 75.94]], "C_lab": [76.68, 64.57]}}, "8": {"img": "src/cut_real_f8.jpg", "real": {"H": [[5.02, 75.94], [19.07, 24.17], [42.76, 24.17], [41.46, 44.83], [42.63, 44.86], [42.13, 54.65], [60.87, 54.64], [58.56, 24.17], [80.78, 24.17], [94.82, 75.94]], "H_lab": [66.65, 64.57]}}}, "dots": {"typ": {"C": {"living": [32.41, 65.63], "kitchen": [29.87, 50.45], "master": [15.08, 67.81], "study": [19.12, 49.58], "balc": [13.46, 75.13]}, "B": {"living": [35.94, 29.72], "kitchen": [31.34, 40.19], "master": [23.82, 28.36], "study": [21.06, 40.82], "balc": [36.55, 24.56]}, "D": {"living": [76.68, 64.57], "kitchen": [73.33, 48.73], "master": [48.55, 67.81], "study": [82.33, 48.73], "balc": [81.02, 75.13]}, "A": {"living": [72.4, 39.94], "kitchen": [63.86, 33.99], "master": [76.63, 27.64], "study": [63.15, 27.64], "balc": [75.93, 24.56]}}, "7": {"A": {"living": [72.4, 39.94], "kitchen": [63.86, 33.99], "master": [76.63, 27.64], "study": [63.15, 27.64], "balc": [75.93, 24.56]}, "B": {"living": [35.94, 29.72], "kitchen": [31.34, 40.19], "master": [23.82, 28.36], "study": [21.06, 40.82], "balc": [36.55, 24.56], "terrace": [25.77, 58.79]}, "C": {"living": [76.68, 64.57], "kitchen": [73.33, 48.73], "master": [48.55, 67.81], "study": [82.33, 48.73], "balc": [81.02, 75.13]}}, "8": {"H": {"living": [66.65, 64.57], "kitchen": [82.93, 48.73], "master": [74.59, 27.64], "study": [63.33, 29.3], "terrace": [29.33, 33.65], "pool": [23.7, 37.61]}}, "0": {"1": {"living": [76.68, 64.57], "kitchen": [64.93, 48.73], "master": [74.59, 27.64], "study": [63.15, 27.64], "garden": [68.64, 18.25]}, "2": {"living": [24.54, 66.35], "kitchen": [36.38, 52.22], "master": [25.91, 28.16], "study": [20.92, 41.45], "garden": [31.9, 18.25]}, "lobby": {"lobby": [51.59, 64.57]}}}};
+const LEAD={url:'https://docs.google.com/forms/d/e/1FAIpQLSeGHw45y0aOaI2OTARe_tbvgjYz7_UVYcHkPuA4adkuJNDciA/formResponse',project:'entry.537507744',name:'entry.1950100689',phone:'entry.473907829',apt:'entry.1896030959',details:'entry.1508563015'};
+const $=s=>document.querySelector(s);
+const FK=f=>f>=1&&f<=6?'typ':String(f);
+const money=n=>'₪'+n.toLocaleString('en-US');
+const ST={available:'זמינה',reserved:'שמורה',sold:'נמכרה'};
+// room catalogue: which photoreal image belongs to which room hotspot
+function viewFor(L,fl){const V={A:['A_f1','A_f4','A_f6'],B:['B_f1','B_f4','B_f6'],C:['C_f1','C_f4','C_f6'],D:['D_f2','D_f4','D_f8']}[L];return '../src/views/'+V[fl<=2?0:fl<=4?1:2]+'.jpg?v=2'}
+function roomsOf(u){const fl=u.floor,key=u.id.slice(-1),P=(D.dots[FK(fl)]||{})[key]||{};let L=key;if(fl===7)L={A:'A',B:'B',C:'D'}[key];
+  const R=[];const add=(k,n,sub,img)=>{if(P[k]&&img)R.push({k,n,sub,img,at:P[k]})};
+  if(u.type==='penthouse'){add('living','סלון','15 × 6 מ׳ · ויטרינה לרחוב ולגג','../src/int/ph_living.jpg');add('kitchen','מטבח','אי אבן · פתוח לסלון','../src/int/ph_dining.jpg');add('master','סוויטת הורים','ויטרינה לנוף העיר','../src/int/ph_master.jpg');add('terrace','הגג הפרטי','181 מ"ר · יציאה מהסלון','../src/int/ph_terrace.jpg');add('pool','בריכה בשקיעה','3.2 × 12.5 מ׳ · מבט לים','../src/int/ph_pool.jpg');return R}
+  if(u.type==='garden'){add('living','סלון','נפתח לגינה הפרטית','../src/int/G_liv.jpg');add('garden','הגינה','גינה פרטית · '+(u.extra||''),'../src/int/G_garden.jpg');return R}
+  add('living','סלון',`הנוף מקומה ${fl}`,viewFor(L,Math.min(fl,6)));add('master','סוויטת הורים','חדר שינה מול הנוף','../src/int/'+L+'_bed.jpg');add('balc','מרפסת',u.extra||'מרפסת','../src/int/'+L+'_balc.jpg');return R}
+let fl=4,sel=null,mode='day',cur=0,rooms=[];
+const FLOORS=[[8,'פנטהאוז','קומה 8'],[7,'קומה 7','3 דירות'],[6,'קומה 6',''],[5,'קומה 5',''],[4,'קומה 4',''],[3,'קומה 3',''],[2,'קומה 2',''],[1,'קומה 1',''],[0,'קרקע ולובי','2 דירות גן']];
+function buildMenu(){$('#menu').innerHTML='<h6>בחירת קומה</h6>'+FLOORS.map(([f,n,s])=>{const av=D.units.filter(u=>u.floor===f&&u.status==='available').length;return `<button data-f="${f}" class="${f===fl?'on':''}">${n}<span>${s||av+' זמינות'}</span></button>`}).join('');
+  $('#menu').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('#menu').classList.remove('open');go(+b.dataset.f)})}
+$('#flbtn').onclick=e=>{e.stopPropagation();buildMenu();$('#menu').classList.toggle('open')};
+document.addEventListener('click',e=>{if(!e.target.closest('#menu'))$('#menu').classList.remove('open')});
+$('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=b.dataset.t;go(t==='ph'?8:t==='arr'?0:(fl>=1&&fl<=7?fl:4))});
+$('#dn').querySelectorAll('button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$('#dn').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('#app').classList.toggle('night',mode==='night');glow()});
+function layout(){const st=$('#stage'),W=st.clientWidth,H=st.clientHeight,F=D.F[FK(fl)],ar=848/1264;
+  let iw=W,ih=W*ar;if(ih>H){ih=H;iw=H/ar}
+  const w=$('#world');w.style.width=iw+'px';w.style.height=ih+'px';
+  let s=1,tx=(W-iw)/2,ty=(H-ih)/2;
+  if(sel){const Z=F.real[sel.id.slice(-1)];if(Z){const xs=Z.map(p=>p[0]),ys=Z.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    const bw=(x1-x0)/100*iw,bh=(y1-y0)/100*ih;s=Math.min(W*.94/bw,H*.9/bh,3.2);const cx=(x0+x1)/200*iw,cy=(y0+y1)/200*ih;tx=W/2-cx*s;ty=H/2-cy*s}}
+  w.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;
+  $('#pins').querySelectorAll('.dot,.ulab').forEach(p=>p.style.transform=`translate(-50%,-50%) scale(${1/s})`)}
+function go(f,id){fl=f;const F=D.F[FK(f)];$('#img').src='../'+F.img;$('#fllab').textContent=f===8?'פנטהאוז':f===0?'קרקע':f;
+  $('#tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===(f===8?'ph':f===0?'arr':'res')));
+  const U=D.units.filter(u=>u.floor===f);sel=id?U.find(u=>u.id===id):(U.length===1?U[0]:(U.find(u=>u.status==='available')||U[0]));
+  draw();history.replaceState(null,'','#'+(sel?sel.id:'f'+f))}
+function draw(){const F=D.F[FK(fl)],U=D.units.filter(u=>u.floor===fl);
+  $('#svg').innerHTML=U.map(u=>{const Z=F.real[u.id.slice(-1)];return Z?`<polygon class="zn ${u===sel?'sel':'other'}" data-id="${u.id}" points="${Z.map(p=>p.join(',')).join(' ')}"/>`:''}).join('');
+  $('#svg').querySelectorAll('.zn.other').forEach(p=>p.onclick=()=>{sel=D.units.find(u=>u.id===p.dataset.id);draw();history.replaceState(null,'','#'+sel.id)});
+  rooms=sel?roomsOf(sel):[];
+  let pins=U.filter(u=>u!==sel).map(u=>{const lab=F.real[u.id.slice(-1)+'_lab'];return lab?`<div class="ulab" style="left:${lab[0]}%;top:${lab[1]}%">${u.id}</div>`:''}).join('');
+  pins+=rooms.map((r,i)=>`<button class="dot" style="left:${r.at[0]}%;top:${r.at[1]}%;animation-delay:${.15+i*.08}s" data-i="${i}" aria-label="${r.n}">${String(i+1).padStart(2,'0')}</button>`).join('');
+  $('#pins').innerHTML=pins;$('#pins').querySelectorAll('.dot').forEach(b=>b.onclick=()=>openRoom(+b.dataset.i));
+  sheet();layout();glow()}
+function glow(){if(mode!=='night'){$('#glow').innerHTML='';return}
+  $('#glow').innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="width:100%;height:100%"><defs><radialGradient id="g"><stop offset="0" stop-color="#ffc77a" stop-opacity=".55"/><stop offset="1" stop-color="#ffc77a" stop-opacity="0"/></radialGradient></defs>${Object.values(D.dots[FK(fl)]||{}).flatMap(o=>Object.values(o)).map(p=>`<ellipse cx="${p[0]}" cy="${p[1]}" rx="7" ry="9" fill="url(#g)"/>`).join('')}</svg>`}
+function sheet(){const u=sel;if(!u){$('#sheet').innerHTML='';return}
+  const t=u.type==='penthouse'?'פנטהאוז':u.type==='garden'?'דירת גן':'דירה';
+  $('#sub').textContent=`${fl===0?'קרקע':fl===8?'פנטהאוז · קומה 8':'קומה '+fl} · ${t} ${u.id}`;
+  $('#sheet').innerHTML=`<div><div class="srow"><h2>${t} ${u.id}</h2><span class="st ${u.status}">${ST[u.status]}</span><span class="price">${money(u.price)}</span></div>
+   <div class="meta">${u.rooms} חדרים · ${u.sqm} מ"ר · ${u.extra||''}</div></div>
+   <div class="acts">${rooms.length?`<button class="pri" id="aRooms">החדרים (${rooms.length})</button>`:''}${u.id==='PH'?'<button id="aFilm">▶ סרטון הדירה</button><button id="aWalk">הליכה בתלת־ממד</button>':''}<button id="aBook">תיאום ביקור</button></div>`;
+  $('#aRooms')&&($('#aRooms').onclick=()=>openRoom(0));$('#aBook').onclick=()=>book();
+  $('#aFilm')&&($('#aFilm').onclick=()=>{$('#vid').src='../src/ph_reel.mp4';$('#video').classList.add('open');$('#vid').play().catch(()=>{})});
+  $('#aWalk')&&($('#aWalk').onclick=()=>location.href='../tour_ph/index.html?go')}
+$('#vx').onclick=()=>{$('#vid').pause();$('#video').classList.remove('open')};
+// room card with 180° look dial
+let ang=90,dragX=null;
+function setAng(a){ang=Math.max(0,Math.min(180,a));$('#cimg').style.objectPosition=`${100-ang/180*100}% 50%`;$('#deg').textContent=Math.round(ang)+'°';
+  const r=24,a0=-Math.PI,a1=-Math.PI+ang/180*Math.PI,x=27+r*Math.cos(a1),y=27+r*Math.sin(a1);$('#arc').setAttribute('d',`M27 27 L${27+r*Math.cos(a0)} ${27+r*Math.sin(a0)} A${r} ${r} 0 0 1 ${x} ${y}Z`)}
+function openRoom(i){cur=(i+rooms.length)%rooms.length;const r=rooms[cur],u=sel;$('#cimg').src=r.img;
+  $('#ckick').textContent=`THE WHITE · ${u.id} · חדר ${String(cur+1).padStart(2,'0')}`;$('#ctitle').textContent=r.n;$('#csub').textContent=r.sub;
+  $('#card').classList.add('open');setAng(90);$('#drag').style.opacity=1;setTimeout(()=>$('#drag').style.opacity=0,1800);
+  let t0=performance.now();const sweep=n=>{if(!$('#card').classList.contains('open')||dragX!==null||n-t0>2600)return;setAng(90+Math.sin((n-t0)/2600*Math.PI*2)*28);requestAnimationFrame(sweep)};requestAnimationFrame(sweep)}
+$('#cx').onclick=()=>$('#card').classList.remove('open');$('#prv').onclick=()=>openRoom(cur-1);$('#nxt').onclick=()=>openRoom(cur+1);
+const ph=$('#cph');ph.addEventListener('pointerdown',e=>{dragX=e.clientX;ph.setPointerCapture(e.pointerId)});
+ph.addEventListener('pointermove',e=>{if(dragX===null)return;setAng(ang-(e.clientX-dragX)/innerWidth*160);dragX=e.clientX});
+ph.addEventListener('pointerup',()=>dragX=null);
+$('#bookTop').onclick=()=>book();$('#bookCard').onclick=()=>book();
+function book(){const u=sel;let when='';$('#mbox').innerHTML=`<h4>תיאום ביקור</h4><p>${u?u.id+' · ':''}נחזור אליכם לתיאום ביקור במשרד המכירות</p>
+  <input id="bn" placeholder="שם מלא" autocomplete="name"><input id="bp" placeholder="טלפון" inputmode="tel" autocomplete="tel">
+  <div class="chips"><button>בוקר</button><button>צהריים</button><button>ערב</button></div><button class="send" id="bs">שליחה</button>`;
+  $('#mbox').querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{when=b.textContent;$('#mbox').querySelectorAll('.chips button').forEach(x=>x.classList.toggle('on',x===b))});
+  $('#bs').onclick=()=>{const n=$('#bn').value.trim(),p=$('#bp').value.trim();if(!n||p.replace(/\D/g,'').length<9){$('#bp').style.borderColor='#d66';return}
+    const b=new URLSearchParams();b.append(LEAD.project,'THE WHITE (תצוגה)');b.append(LEAD.name,n);b.append(LEAD.phone,p);b.append(LEAD.apt,u?u.id:'');b.append(LEAD.details,'תיאום ביקור'+(when?' · '+when:''));
+    try{fetch(LEAD.url,{method:'POST',mode:'no-cors',body:b}).catch(()=>{})}catch(e){}
+    $('#mbox').innerHTML='<div class="ok"><h4>תודה!</h4><p>נציג יחזור אליכם בקרוב לתיאום הביקור.</p><button class="send" id="bc">סגירה</button></div>';$('#bc').onclick=()=>$('#mod').classList.remove('open')};
+  $('#mod').classList.add('open')}
+$('#mod').onclick=e=>{if(e.target.id==='mod')$('#mod').classList.remove('open')};
+addEventListener('resize',layout);
+const h=(location.hash||'').slice(1);const hu=D.units.find(u=>u.id===h);hu?go(hu.floor,hu.id):go(/^f\d$/.test(h)?+h[1]:4);
+</script>
+</body>
+</html>
