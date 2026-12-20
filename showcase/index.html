@@ -115,6 +115,9 @@ body.dimmed .proof{display:none}
 .enter:after{content:'';position:absolute;inset:0;background:linear-gradient(to top,#000000b0,#0000 60%)}
 .enter .et,.enter .es{position:relative;z-index:1;color:#fff}.enter .et{font-size:21px;font-weight:800}.enter .es{font-size:12px;opacity:.9;margin-top:3px}
 .cta2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cta2 .cbtn{padding:12px 8px;font-size:15px}
+.reel{position:fixed;inset:0;z-index:80;background:#000;color:#fff}.reel video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.reel .ttop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 26px;background:linear-gradient(#000a,#0000)}
+.rbot{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:30px 12px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#000b 45%)}
 .tour{position:fixed;inset:0;z-index:80;background:#000;color:#fff;touch-action:none}
 .tstage{position:absolute;inset:0;overflow:hidden;cursor:grab}
 .tstage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .25s;user-select:none;-webkit-user-drag:none;pointer-events:none}
@@ -516,7 +519,7 @@ function selectUnit(id){pu=id;zoomTo(id);const _z=$('#p3in');if(_z){_z.dataset.z
    <form id="lead"><input id="ln" placeholder="שם" autocomplete="name" required><input id="lp" placeholder="טלפון" inputmode="tel" autocomplete="tel" required><button class="cbtn pri" type="submit">שליחה לצוות המכירות</button></form>
    <div class="rooms">${pu_.rooms.filter(r=>r.k!=='hall'&&r.a).map(r=>`<span>${esc(r.n)}</span><span>${r.a} מ"ר</span>`).join('')}</div>
    <div class="note">פרויקט תצוגה של TRIGON · תוכנית, שטחים ומחירים לדוגמה. השטחים מחושבים מהתוכנית.</div>`;
-  $('#tourB').onclick=()=>{if(u.id==='PH'){location.href='tour_ph/index.html?go'}else enterApt(u)};
+  $('#tourB').onclick=()=>{if(u.id==='PH'){openReel(u)}else enterApt(u)};
   if(!SEEN.includes(u.id))SEEN.push(u.id);try{history.replaceState(null,'','#apt='+u.id)}catch(e){}
   $('#shareB').onclick=()=>shareApt(u);if($('#wr'))initWin(u,L);document.querySelectorAll('.gal button').forEach(b=>b.onclick=()=>openGal(u,L,+b.dataset.g));
   $('#leadB').onclick=()=>{$('#lead').classList.add('open');$('#leadB').style.display='none';$('#ln').focus()};
@@ -560,7 +563,7 @@ function shareApt(u){const url=location.origin+location.pathname+'#apt='+u.id;
 function tourSet(u){const fl=u.floor;let L=u.id.slice(-1);
   const top=hasPlan(fl)?[{n:'מבט על',cut:L}]:[];
   if(u.type==='garden')return [...top,{n:'סלון',imgs:['src/int/G_liv.jpg']},{n:'הגינה',imgs:['src/int/G_garden.jpg']}];
-  if(u.type==='penthouse')return [...top,{n:'סלון',imgs:['src/int/PH_liv.jpg']},{n:'הגג והבריכה',imgs:['src/int/PH_roof.jpg']}];
+  if(u.type==='penthouse')return [...top,{n:'סלון',imgs:['src/int/ph_living.jpg']},{n:'מטבח',imgs:['src/int/ph_dining.jpg']},{n:'חדר הורים',imgs:['src/int/ph_master.jpg']},{n:'הגג והבריכה',imgs:['src/int/ph_pool.jpg']}];
   if(fl===7)L={A:'A',B:'B',C:'D'}[L]||'A';
   return [...top,{n:'סלון',imgs:VIEWS[L].map(v=>'src/views/'+v+'.jpg?v=2'),slider:true},{n:'חדר הורים',imgs:[`src/int/${L}_bed.jpg`]},{n:'מרפסת',imgs:[`src/int/${L}_balc.jpg`]}]}
 function drawCut(st,r,u){const Z=DATA.real[r.cut],RT_=DATA.routes[r.cut];
@@ -577,6 +580,14 @@ function drawCut(st,r,u){const Z=DATA.real[r.cut],RT_=DATA.routes[r.cut];
    <polyline class="troute" points="${pts}" fill="none" stroke="#E9C46A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" marker-end="url(#ah)"/></svg>
    <span class="tpin" style="left:${d0[0]}%;top:${d0[1]}%">כניסה</span><span class="tpin w" style="left:${d1[0]}%;top:${d1[1]}%">ויטרינה ונוף</span></div>`;
   const pl=st.querySelector('.troute');pl.style.opacity=0;pl.style.transition='opacity .8s ease .3s';requestAnimationFrame(()=>requestAnimationFrame(()=>pl.style.opacity=1));st.querySelectorAll('.tpin').forEach(p=>{const r=p.getBoundingClientRect();if(r.right>innerWidth-6)p.style.transform='translate(-100%,-150%)';if(r.left<6)p.style.transform='translate(0,-150%)'})}
+function openReel(u){const ov=document.createElement('div');ov.className='reel';
+  ov.innerHTML=`<video src="src/ph_reel.mp4" poster="src/ph_reel_poster.jpg" playsinline autoplay muted loop></video>
+   <div class="ttop"><button class="tx" aria-label="סגירה">✕</button><div><b>הפנטהאוז</b><span> · סיור בדירה</span></div><span class="tbadge">הדמיה לדוגמה</span></div>
+   <div class="rbot"><button class="cbtn sec rwalk">הליכה חופשית בתלת־ממד</button><button class="cbtn rlead" ${u.status==='sold'?'disabled':''}>מעוניין/ת בדירה</button></div>`;
+  document.body.appendChild(ov);document.body.style.overflow='hidden';const v=ov.querySelector('video');v.play().catch(()=>{});
+  const close=()=>{v.pause();ov.remove();document.body.style.overflow=''};
+  ov.querySelector('.tx').onclick=close;ov.querySelector('.rwalk').onclick=()=>{location.href='tour_ph/index.html?go'};
+  ov.querySelector('.rlead').onclick=()=>{close();$('#leadB')&&$('#leadB').click()}}
 function enterApt(u){const T=tourSet(u);let ri=0;const ov=document.createElement('div');ov.className='tour';
   ov.innerHTML=`<div class="tstage" id="tst"></div><div class="ttop"><button class="tx" aria-label="סגירה">✕</button><div><b>דירה ${esc(u.id)}</b><span id="tnm"></span></div><span class="tbadge">הדמיה לדוגמה</span></div>
    <div class="tbot"><div class="tfl" id="tfl"></div><div class="ttabs">${T.map((r,i)=>`<button data-i="${i}">${r.n}</button>`).join('')}</div>
