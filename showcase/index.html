@@ -583,7 +583,7 @@ function drawCut(st,r,u){const Z=DATA.real[r.cut],RT_=DATA.routes[r.cut];
 function openReel(u){const ov=document.createElement('div');ov.className='reel';
   ov.innerHTML=`<video src="src/ph_reel.mp4" poster="src/ph_reel_poster.jpg" playsinline autoplay muted loop></video>
    <div class="ttop"><button class="tx" aria-label="סגירה">✕</button><div><b>הפנטהאוז</b><span> · סיור בדירה</span></div><span class="tbadge">הדמיה לדוגמה</span></div>
-   <div class="rbot"><button class="cbtn sec rwalk">הליכה חופשית בתלת־ממד</button><button class="cbtn rlead" ${u.status==='sold'?'disabled':''}>מעוניין/ת בדירה</button></div>`;
+   <div class="rbot"><button class="cbtn rwalk">הליכה חופשית בתלת־ממד</button><button class="cbtn sec rlead" ${u.status==='sold'?'disabled':''}>מעוניין/ת בדירה</button></div>`;
   document.body.appendChild(ov);document.body.style.overflow='hidden';const v=ov.querySelector('video');v.play().catch(()=>{});
   const close=()=>{v.pause();ov.remove();document.body.style.overflow=''};
   ov.querySelector('.tx').onclick=close;ov.querySelector('.rwalk').onclick=()=>{location.href='tour_ph/index.html?go'};
