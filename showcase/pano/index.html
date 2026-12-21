@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>THE WHITE · סיור 360° בפנטהאוז</title>
+<script type="importmap">{"imports":{"three":"../tour_ph/vendor/three.module.js"}}</script>
+<style>
+:root{--gold:#e9c46a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0d0b09;color:#f6efe2;font-family:system-ui,-apple-system,"Segoe UI",Heebo,Arial,sans-serif;overflow:hidden;overscroll-behavior:none}
+#c{position:fixed;inset:0;touch-action:none}
+.top{position:fixed;left:0;right:0;top:0;padding:calc(12px + env(safe-area-inset-top)) 12px 30px;display:flex;justify-content:space-between;background:linear-gradient(#000a,#0000);z-index:4;pointer-events:none}
+.top .t{font-size:12px;letter-spacing:.14em;opacity:.8;padding-top:10px}
+.btn{pointer-events:auto;width:38px;height:38px;border-radius:50%;border:1px solid #ffffff40;background:#120f0cb0;color:#fff;font-size:16px;display:grid;place-items:center;text-decoration:none}
+.map{position:fixed;right:10px;top:calc(58px + env(safe-area-inset-top));width:58%;max-width:340px;aspect-ratio:1160/560;border-radius:14px;overflow:hidden;border:1px solid #ffffff66;z-index:4;box-shadow:0 10px 26px #000a;background:#ddd}
+.map img{width:100%;height:100%;display:block}.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map b{position:absolute;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:var(--gold);border:2px solid #fff;box-shadow:0 0 0 2px #0006}
+.cap{position:fixed;left:12px;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:4;background:#120f0cd9;border:1px solid #ffffff30;border-radius:16px;padding:12px 14px}
+.cap small{color:var(--gold);font-size:12px}.cap h3{margin:2px 0;font-size:21px}.cap p{margin:0;font-size:13px;opacity:.8}
+.hint{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;background:#120f0ce6;border:1px solid #ffffff40;border-radius:18px;padding:18px 20px;text-align:center;width:min(300px,84vw)}
+.hint h4{margin:0 0 8px;font-size:18px}.hint p{margin:4px 0;font-size:14px}
+.hint button{margin-top:12px;width:100%;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:800;background:var(--gold);color:#111}
+.tag{position:fixed;left:12px;bottom:calc(112px + env(safe-area-inset-bottom));z-index:4;font-size:11px;opacity:.75;background:#0008;padding:3px 8px;border-radius:8px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="top"><div class="t">THE WHITE · סיור 360° בפנטהאוז</div><a class="btn" href="../v2/#PH" aria-label="סגירה">✕</a></div>
+<div class="map"><img src="../src/ph_map.jpg" alt="מפת הפנטהאוז"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon id="cone" fill="#f0c45c99" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><b id="dot"></b></div>
+<div class="tag">פנורמה לדוגמה · רינדור מהתוכנית</div>
+<div class="cap"><small>הפנטהאוז · קומה 8</small><h3 id="ch">סלון</h3><p id="cp">ויטרינה לרחוב · 15 × 6 מ׳</p></div>
+<div class="hint" id="hint"><h4>סיור 360°</h4><p>↔️ גוררים כדי להסתכל לכל כיוון</p><p>📱 או מזיזים את הטלפון</p><button id="go">התחלה</button></div>
+<script type="module">
+import * as THREE from 'three';
+/* Points: plan metres, heading of the panorama centre (Blender: view dir = (-sin h, cos h)). */
+const PTS=[{id:'living',x:22.6,y:2.6,h:98,img:'pano_living.jpg',n:'סלון',d:'ויטרינה לרחוב · 15 × 6 מ׳'}];
+const Hm=[45.4,15.52356202,63.5,0.0,-18.68641719,644.0,0,0.02460152,1.0],X0=55,Y0=140,X1=1215,Y1=700;
+function P(x,y){const w=Hm[6]*x+Hm[7]*y+Hm[8];return[((Hm[0]*x+Hm[1]*y+Hm[2])/w-X0)/(X1-X0)*100,((Hm[3]*x+Hm[4]*y+Hm[5])/w-Y0)/(Y1-Y0)*100]}
+const cv=document.getElementById('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(75,1,.1,100);
+const geo=new THREE.SphereGeometry(10,64,40);geo.scale(-1,1,1);
+const mat=new THREE.MeshBasicMaterial({color:0xffffff});const sph=new THREE.Mesh(geo,mat);S.add(sph);
+let cur=PTS[0],lon=0,lat=0,drag=null,gy=null;
+new THREE.TextureLoader().load(cur.img,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;mat.map=t;mat.needsUpdate=true});
+function size(){R.setSize(innerWidth,innerHeight,false);C.aspect=innerWidth/innerHeight;C.fov=innerWidth<innerHeight?80:70;C.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,lon,lat};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const k=C.fov/innerHeight;lon=drag.lon+(e.clientX-drag.x)*k;lat=Math.max(-70,Math.min(70,drag.lat+(e.clientY-drag.y)*k))});
+cv.addEventListener('pointerup',()=>drag=null);
+function gyro(e){if(e.alpha==null)return;if(!gy)gy={a:e.alpha,b:e.beta,lon,lat};if(drag)return;lon=gy.lon+(e.alpha-gy.a);lat=Math.max(-70,Math.min(70,gy.lat+(e.beta-gy.b)*.8))}
+document.getElementById('go').onclick=async()=>{document.getElementById('hint').remove();try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){if(await DeviceOrientationEvent.requestPermission()==='granted')addEventListener('deviceorientation',gyro)}else addEventListener('deviceorientation',gyro)}catch(e){}};
+window.__v=()=>({lon,lat,fov:C.fov});function draw(){
+  const phi=THREE.MathUtils.degToRad(90-lat),th=THREE.MathUtils.degToRad(lon);
+  C.lookAt(Math.sin(phi)*Math.cos(th),Math.cos(phi),Math.sin(phi)*Math.sin(th));
+  /* equirect centre (u=.5) faces -Z after the x-flip; lon=0 looks +X → heading offset of 90° */
+  const yaw=cur.h-(lon-180);const hr=yaw*Math.PI/180,f=(C.fov*C.aspect/2)*Math.PI/180,L=3.6,pts=[P(cur.x,cur.y)];
+  for(let k=0;k<=6;k++){const a=hr-f+2*f*k/6;pts.push(P(cur.x-Math.sin(a)*L,cur.y+Math.cos(a)*L))}
+  document.getElementById('cone').setAttribute('points',pts.map(q=>q.join(',')).join(' '));const d=P(cur.x,cur.y);const b=document.getElementById('dot');b.style.left=d[0]+'%';b.style.top=d[1]+'%';
+  R.render(S,C);requestAnimationFrame(draw)}
+lon=100;draw();
+</script>
+</body>
+</html>
