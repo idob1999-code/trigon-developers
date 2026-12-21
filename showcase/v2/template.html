@@ -92,6 +92,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .stage{background:radial-gradient(120% 70% at 50% 50%,#e9e6e2 55%,#120f0c 100%)}
 .stage:before,.stage:after{content:'';position:absolute;left:0;right:0;height:22%;z-index:2;pointer-events:none}
 .stage:before{top:0;background:linear-gradient(#120f0c,#120f0c00)}.stage:after{bottom:0;background:linear-gradient(#120f0c00,#120f0c)}
+.vmap{position:absolute;top:calc(14px + env(safe-area-inset-top));right:12px;width:46%;max-width:260px;aspect-ratio:1264/848;border-radius:14px;overflow:hidden;border:1px solid #ffffff55;box-shadow:0 8px 24px #0008;z-index:2;background:#111}
+.vmap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.vmap svg{position:absolute;inset:0;width:100%;height:100%}
+.vmap #vdot{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#e9c46a;border:2px solid #fff;box-shadow:0 0 0 0 #e9c46acc;animation:vp 1.4s infinite;transition:left 1.2s ease,top 1.2s ease}
+.vmap span{position:absolute;bottom:4px;left:6px;font-size:10px;background:#000a;border-radius:6px;padding:1px 6px}
+@keyframes vp{70%{box-shadow:0 0 0 10px #e9c46a00}}
 .vcap{position:absolute;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2;background:#120f0cc8;border:1px solid #ffffff40;border-radius:999px;padding:8px 18px;font-size:16px;font-weight:700;transition:opacity .4s;opacity:0}
 .vend{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#000b;z-index:3}
 .vend.show{display:flex}.vend h3{font-size:24px;margin-bottom:6px}.vend .book{font-size:16px;padding:13px 26px}
@@ -124,7 +129,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <div class="drag" id="drag">גררו כדי להסתובב בחדר</div>
   <div class="cbot"><div class="t"><small id="ckick"></small><h3 id="ctitle"></h3><p id="csub"></p></div><button class="book" id="bookCard">תיאום ביקור</button></div>
 </div>
-<div class="video" id="video"><video id="vid" playsinline muted></video><button class="cx" id="vx" aria-label="סגירה">✕</button><div class="vcap" id="vcap"></div><div class="vend" id="vend"><h3>אהבתם את הדירה?</h3><button class="book" id="vBook">תיאום ביקור</button><button class="sec2" id="vRooms">להסתכל על החדרים</button><button class="sec2" id="vAgain">לצפות שוב</button></div></div>
+<div class="video" id="video"><video id="vid" playsinline muted></video><button class="cx" id="vx" aria-label="סגירה">✕</button><div class="vmap" id="vmap"><img id="vmapimg" alt=""><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline id="vroute" fill="none" stroke="#e9c46a" stroke-width="1.2" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/><polyline id="vdone" fill="none" stroke="#e9c46a" stroke-width="3" vector-effect="non-scaling-stroke"/></svg><b id="vdot"></b><span>אתם כאן</span></div><div class="vcap" id="vcap"></div><div class="vend" id="vend"><h3>אהבתם את הדירה?</h3><button class="book" id="vBook">תיאום ביקור</button><button class="sec2" id="vRooms">להסתכל על החדרים</button><button class="sec2" id="vAgain">לצפות שוב</button></div></div>
 <div class="mod" id="mod"><div class="mbox" id="mbox"></div></div>
 <script>
 const D=__DATA__;
@@ -181,9 +186,12 @@ function sheet(){const u=sel;if(!u){$('#sheet').innerHTML='';return}
   $('#aGo').onclick=()=>{if(u.id!=='PH')go(8,'PH');playReel()};
 }
 function reelOf(u){if(u.id==='PH')return '../src/ph_reel.mp4';if(u.type==='garden')return '../src/reels/reel_G.mp4';let L=u.id.slice(-1);if(u.floor===7)L={A:'A',B:'B',C:'D'}[L];return '../src/reels/reel_'+L+'.mp4'}
-function playReel(){const v=$('#vid');v.src=reelOf(sel);$('#vend h3').textContent=`אהבתם את ${sel.type==='penthouse'?'הפנטהאוז':'הדירה'}?`;$('#vcap').textContent='';v.controls=false;$('#video').classList.add('open');$('#vend').classList.remove('show');v.currentTime=0;v.play().catch(()=>{v.controls=true})}
+const PHT=[[0,'living','סלון'],[5,'kitchen','מטבח'],[11,'master','סוויטת הורים'],[15.5,'terrace','יציאה לגג'],[19,'pool','בריכה בשקיעה']];
+function phStep(t){let i=0;PHT.forEach((p,k)=>{if(t>=p[0])i=k});return i}
+function vmapSet(i){const P=D.dots['8'].H,pts=PHT.map(p=>P[p[1]]);$('#vroute').setAttribute('points',pts.map(p=>p.join(',')).join(' '));$('#vdone').setAttribute('points',pts.slice(0,i+1).map(p=>p.join(',')).join(' '));$('#vdot').style.left=pts[i][0]+'%';$('#vdot').style.top=pts[i][1]+'%';$('#vcap').textContent=PHT[i][2];$('#vcap').style.opacity=1}
+function playReel(){$('#vmapimg').src='../'+D.F['8'].img;vmapSet(0);const v=$('#vid');v.src=reelOf(sel);$('#vend h3').textContent=`אהבתם את ${sel.type==='penthouse'?'הפנטהאוז':'הדירה'}?`;$('#vcap').textContent='';v.controls=false;$('#video').classList.add('open');$('#vend').classList.remove('show');v.currentTime=0;v.play().catch(()=>{v.controls=true})}
 $('#vid').addEventListener('ended',()=>$('#vend').classList.add('show'));
-$('#vid').addEventListener('timeupdate',()=>{const v=$('#vid');if(!sel||sel.id==='PH'){$('#vcap').style.opacity=0;return}const i=Math.min(rooms.length-1,Math.floor(v.currentTime/3.8));const r=rooms[i];if(r&&$('#vcap').textContent!==r.n){$('#vcap').textContent=r.n}$('#vcap').style.opacity=1});
+$('#vid').addEventListener('timeupdate',()=>{const i=phStep($('#vid').currentTime);if($('#vcap').textContent!==PHT[i][2])vmapSet(i)});
 $('#vx').onclick=()=>{$('#vid').pause();$('#video').classList.remove('open')};
 $('#vBook').onclick=()=>book();$('#vRooms').onclick=()=>{$('#vid').pause();$('#video').classList.remove('open');openRoom(0)};$('#vAgain').onclick=()=>playReel();
 // room card with 180° look dial
