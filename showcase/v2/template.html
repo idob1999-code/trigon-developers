@@ -147,7 +147,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <div class="cbot"><div class="t"><small id="ckick"></small><h3 id="ctitle"></h3><p id="csub"></p></div><button class="book" id="bookCard">תיאום ביקור</button></div>
 </div>
 <div class="gt" id="gt"><div class="gph" id="gA"><img alt=""></div><div class="gph" id="gB"><img alt=""></div><div class="gmini" id="gmini"><img id="gminiimg" alt=""><b id="gminid"></b></div>
-<div class="gtop"><div class="ttl">THE WHITE · סיור בפנטהאוז</div><button class="cx" id="gx" aria-label="סגירה" style="position:static">✕</button></div>
+<div class="gtop"><div class="ttl">THE WHITE · סיור בפנטהאוז</div><div style="display:flex;gap:8px"><button class="cx" id="gsnd" aria-label="מוזיקה" style="position:static;font-size:15px">🔇</button><button class="cx" id="gx" aria-label="סגירה" style="position:static">✕</button></div></div><audio id="gmus" src="../src/tour_music.mp3" preload="none" loop></audio>
 <div class="gcap" id="gcap"><small id="gcs"></small><h3 id="gch"></h3><p id="gcp"></p><div class="gbar" id="gbar"></div></div></div>
 <div class="video" id="video"><video id="vid" playsinline muted></video><button class="cx" id="vx" aria-label="סגירה">✕</button><div class="vmap" id="vmap"><img id="vmapimg" alt=""><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline id="vroute" fill="none" stroke="#e9c46a" stroke-width="1.2" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/><polyline id="vdone" fill="none" stroke="#e9c46a" stroke-width="3" vector-effect="non-scaling-stroke"/></svg><b id="vdot"></b><span>אתם כאן</span></div><div class="vcap" id="vcap"></div><div class="vend" id="vend"><h3>אהבתם את הדירה?</h3><button class="book" id="vBook">תיאום ביקור</button><button class="sec2" id="vRooms">חזרה לדירה</button><button class="sec2" id="vAgain">לצפות שוב</button></div></div>
 <div class="mod" id="mod"><div class="mbox" id="mbox"></div></div>
@@ -225,11 +225,13 @@ function gStep(i){gClear();gi=i;const P=D.dots['8'].H,st=GT[i];
   $('#gcs').textContent=i?`${i} / ${GT.length-1}`:'סיור בפנטהאוז';$('#gch').textContent=st.n;$('#gcp').textContent=st.d;
   if(st.k){const p=P[st.k];$('#gminid').style.left=p[0]+'%';$('#gminid').style.top=p[1]+'%';$('#gmini').classList.add('on')}else $('#gmini').classList.remove('on');
   gAt(()=>{i<GT.length-1?gStep(i+1):gEnd()},GDUR)}
-function gEnd(){gClear();$('#gcap').style.opacity=0;$('#gmini').classList.remove('on');const v=$('#vend');v.querySelector('h3').textContent='אהבתם את הפנטהאוז?';$('#gt').appendChild(v);v.classList.add('show')}
+function gEnd(){gClear();gFade();$('#gcap').style.opacity=0;$('#gmini').classList.remove('on');const v=$('#vend');v.querySelector('h3').textContent='אהבתם את הפנטהאוז?';$('#gt').appendChild(v);v.classList.add('show')}
 function guided(){if(sel?.id!=='PH')go(8,'PH');$('#gminiimg').src='../'+D.F['8'].img;GT.forEach(g=>{const im=new Image();im.src='../src/int/'+g.img+'.jpg'});
-  $('#gt').classList.add('open');$('#gcap').style.opacity=1;$('#vend').classList.remove('show');$('#gA').classList.remove('on');$('#gB').classList.remove('on');gStep(0)}
-function gClose(){gClear();$('#gt').classList.remove('open');$('#vend').classList.remove('show');$('#video').appendChild($('#vend'))}
+  $('#gt').classList.add('open');$('#gcap').style.opacity=1;{const m=$('#gmus');m.volume=.55;if(gSnd){m.currentTime=0;m.play().catch(()=>{})}}$('#vend').classList.remove('show');$('#gA').classList.remove('on');$('#gB').classList.remove('on');gStep(0)}
+function gClose(){gClear();$('#gmus').pause();$('#gt').classList.remove('open');$('#vend').classList.remove('show');$('#video').appendChild($('#vend'))}
 $('#gx').onclick=gClose;
+let gSnd=false;function gFade(){const m=$('#gmus');let v=m.volume;const t=setInterval(()=>{v-=.05;if(v<=0){clearInterval(t);m.pause();m.volume=.55}else m.volume=v},120)}
+$('#gsnd').onclick=e=>{e.stopPropagation();gSnd=!gSnd;$('#gsnd').textContent=gSnd?'🔊':'🔇';const m=$('#gmus');if(gSnd){m.volume=.55;m.play().catch(()=>{})}else m.pause()};
 $('#gt').addEventListener('click',e=>{if(e.target.closest('button,a,.vend'))return;if(gi<GT.length-1)gStep(gi+1);else gEnd()});
 function reelOf(u){if(u.id==='PH')return '../src/ph_reel.mp4';if(u.type==='garden')return '../src/reels/reel_G.mp4';let L=u.id.slice(-1);if(u.floor===7)L={A:'A',B:'B',C:'D'}[L];return '../src/reels/reel_'+L+'.mp4'}
 const PHT=[[0,'living','סלון'],[5,'kitchen','מטבח'],[11,'master','סוויטת הורים'],[15.5,'terrace','יציאה לגג'],[19,'pool','בריכה בשקיעה']];
