@@ -202,8 +202,8 @@ function sheet(){const u=sel;if(!u){$('#sheet').innerHTML='';return}
   $('#sub').textContent=`${fl===0?'קרקע':fl===8?'פנטהאוז · קומה 8':'קומה '+fl} · ${t} ${u.id}`;
   $('#sheet').innerHTML=`<div><div class="srow"><h2>${t} ${u.id}</h2><span class="st ${u.status}">${ST[u.status]}</span><span class="price">${money(u.price)}</span></div>
    <div class="meta">${u.rooms} חדרים · ${u.sqm} מ"ר · ${u.extra||''}</div></div>
-   ${u.id==='PH'?`<button class="go" id="aGo">▶ צפייה בדירה<small>סיור בכל הדירה · מהכניסה ועד הבריכה</small></button>`:`<button class="go" id="aGo">▶ צפייה בדירה לדוגמה<small>בדמו פתוח לסיור הפנטהאוז</small></button>`}`;
-  $('#aGo').onclick=()=>guided();
+   ${u.id==='PH'?`<button class="go" id="aGo">▶ צפייה בדירה<small>סיור חדר אחר חדר · מהכניסה ועד הבריכה</small></button>`:`<button class="go" id="aGo">▶ צפייה בדירה לדוגמה<small>בדמו פתוח לסיור הפנטהאוז</small></button>`}`;
+  $('#aGo').onclick=()=>{location.href='../rooms/'};
 }
 
 const GCAM={"entry": {"p": [64.96, 47.93], "cone": [[64.96, 47.93], [54.44, 59.58], [56.36, 62.32], [58.65, 64.58], [61.22, 66.26], [63.96, 67.26], [66.75, 67.54], [69.47, 67.08]]}, "living": {"p": [86.81, 74.93], "cone": [[86.81, 74.93], [71.82, 65.98], [71.29, 69.77], [71.28, 73.87], [71.81, 78.16], [72.89, 82.49], [74.52, 86.7], [76.66, 90.62]]}, "dining": {"p": [79.09, 61.09], "cone": [[79.09, 61.09], [93.4, 60.03], [92.29, 56.4], [90.79, 53.04], [88.94, 50.04], [86.82, 47.48], [84.5, 45.41], [82.04, 43.88]]}, "terrace": {"p": [30.45, 80.51], "cone": [[30.45, 80.51], [39.67, 61.76], [37.34, 60.07], [34.83, 59.05], [32.19, 58.7], [29.49, 59.05], [26.81, 60.07], [24.21, 61.76]]}, "pool": {"p": [34.56, 21.78], "cone": [[34.56, 21.78], [26.09, 33.6], [27.96, 35.09], [30.11, 36.1], [32.43, 36.58], [34.84, 36.51], [37.23, 35.89], [39.5, 34.76]]}, "master": {"p": [83.09, 20.81], "cone": [[83.09, 20.81], [75.47, 9.77], [73.96, 11.07], [72.72, 12.71], [71.8, 14.65], [71.25, 16.85], [71.08, 19.25], [71.33, 21.76]]}};
@@ -272,7 +272,7 @@ async function sync(){try{const t=await (await fetch(CSV+'&t='+Date.now(),{cache
   const h=rows.shift(),iA=h.indexOf('דירה'),iP=h.indexOf('מחיר'),iS=h.indexOf('סטטוס'),MAP={'זמינה':'available','שמורה':'reserved','נמכרה':'sold'};
   rows.forEach(r=>{const u=D.units.find(x=>x.id===r[iA]);if(!u)return;if(+r[iP])u.price=+r[iP];if(MAP[r[iS]])u.status=MAP[r[iS]]});sheet()}catch(e){}}
 sync();setInterval(sync,60000);
-const h=(location.hash||'').slice(1).split('&')[0];if(location.hash.includes('&book'))setTimeout(()=>book(),600);const hu=D.units.find(u=>u.id===h);hu?go(hu.floor,hu.id):go(/^f\d$/.test(h)?+h[1]:4);
+const h=(location.hash||'').slice(1).split('&')[0];if(location.hash.includes('&book'))setTimeout(()=>book(),600);if(location.hash.includes('&dev'))setTimeout(()=>book(1),600);const hu=D.units.find(u=>u.id===h);hu?go(hu.floor,hu.id):go(/^f\d$/.test(h)?+h[1]:4);
 </script>
 </body>
 </html>
