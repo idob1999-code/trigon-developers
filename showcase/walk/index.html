@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>THE WHITE · סיור בפנטהאוז</title>
+<style>
+:root{--gold:#e9c46a;--ink:#f6efe2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0d0b09;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Heebo,Arial,sans-serif;overflow:hidden;overscroll-behavior:none}
+#stage{position:fixed;inset:0;overflow:hidden;touch-action:none}
+#vid{position:absolute;top:0;height:100%;width:auto;left:0;will-change:transform}
+.top{position:fixed;left:0;right:0;top:0;padding:calc(12px + env(safe-area-inset-top)) 12px 30px;display:flex;justify-content:space-between;align-items:flex-start;background:linear-gradient(#000a,#0000);z-index:4;pointer-events:none}
+.top .t{font-size:12px;letter-spacing:.14em;opacity:.8;padding-top:8px}
+.btn{pointer-events:auto;width:38px;height:38px;border-radius:50%;border:1px solid #ffffff40;background:#120f0cb0;color:#fff;font-size:16px;display:grid;place-items:center;text-decoration:none}
+.btns{display:flex;gap:8px}
+.map{position:fixed;right:10px;top:calc(58px + env(safe-area-inset-top));width:58%;max-width:340px;aspect-ratio:1160/560;border-radius:14px;overflow:hidden;border:1px solid #ffffff66;z-index:4;box-shadow:0 10px 26px #000a;background:#ddd}
+.map img{width:100%;height:100%;display:block}.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map b{position:absolute;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:var(--gold);border:2px solid #fff;box-shadow:0 0 0 2px #0006}
+.cap{position:fixed;left:12px;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:4;background:#120f0cd9;border:1px solid #ffffff30;border-radius:16px;padding:12px 14px}
+.cap small{color:var(--gold);font-size:12px}.cap h3{margin:2px 0;font-size:21px}.cap p{margin:0;font-size:13px;opacity:.8}
+.bar{height:3px;border-radius:2px;background:#ffffff30;margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold)}
+.hint{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);z-index:5;background:#120f0ce6;border:1px solid #ffffff40;border-radius:18px;padding:18px 20px;text-align:center;width:min(300px,84vw);transition:opacity .4s}
+.hint h4{margin:0 0 10px;font-size:18px}.hint p{margin:6px 0;font-size:14px;opacity:.9}
+.hint button{margin-top:12px;width:100%;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:800;background:var(--gold);color:#111}
+.end{position:fixed;inset:0;z-index:6;display:none;place-items:center;background:#000b;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.end div{background:#15110d;border:1px solid #ffffff30;border-radius:18px;padding:22px 20px;width:min(330px,88vw);text-align:center}
+.end h3{margin:0 0 14px;font-size:22px}.end a,.end button{display:block;width:100%;border-radius:14px;padding:13px;margin-top:10px;font:inherit;text-decoration:none}
+.end .g{background:var(--gold);color:#111;font-weight:800;border:0}.end .s{background:transparent;color:#fff;border:1px solid #fff5}
+.tag{position:fixed;left:12px;bottom:calc(132px + env(safe-area-inset-bottom));z-index:4;font-size:11px;opacity:.7;background:#0008;padding:3px 8px;border-radius:8px}
+</style>
+</head>
+<body>
+<div id="stage"><video id="vid" playsinline muted preload="auto"></video></div>
+<div class="top"><div class="t">THE WHITE · סיור בפנטהאוז</div><div class="btns"><button class="btn" id="play" aria-label="הליכה אוטומטית">▶</button><a class="btn" id="x" href="../v2/#PH" aria-label="סגירה">✕</a></div></div>
+<div class="map"><img src="../src/ph_map.jpg" alt="מפת הפנטהאוז"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline id="route" fill="none" stroke="#ffffffaa" stroke-width="1.5" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/><polygon id="cone" fill="#f0c45c99" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><b id="dot"></b></div>
+<div class="tag">קטע ניסיון · הדמיה לדוגמה</div>
+<div class="cap"><small id="cs">הפנטהאוז · קומה 8</small><h3 id="ch">כניסה</h3><p id="cp">נכנסים ישר לחלל אחד, פתוח לנוף</p><div class="bar"><i id="fill"></i></div></div>
+<div class="hint" id="hint"><h4>סיור בפנטהאוז</h4><p>☝️ מחליקים למעלה כדי ללכת</p><p>↔️ גוררים הצידה כדי להסתכל מסביב</p><button id="go">כניסה לדירה</button></div>
+<div class="end" id="end"><div><h3>אהבתם את הפנטהאוז?</h3><a class="g" href="../v2/#PH&book">תיאום ביקור</a><button class="s" id="again">לצפות שוב</button><a class="s" href="../v2/#PH">חזרה לדירה</a></div></div>
+<script>
+/* Walk config: video + camera path in plan metres (x along street, y depth), heading as in the Blender cameras
+   (view direction = (-sin h, cos h)). Times in seconds of the video. */
+const CFG={video:'test.mp4',hfov:90,
+ path:[{t:0,x:17.2,y:8.2,h:160},{t:8,x:22.6,y:2.6,h:98}],
+ rooms:[{t:0,n:'כניסה',d:'נכנסים ישר לחלל אחד, פתוח לנוף'},{t:3.6,n:'סלון',d:'ויטרינה לרחוב · 15 × 6 מ׳'}]};
+const H=[45.4,15.52356202,63.5,0.0,-18.68641719,644.0,0,0.02460152,1.0],X0=55,Y0=140,X1=1215,Y1=700;
+const $=s=>document.querySelector(s),V=$('#vid'),S=$('#stage');
+function P(x,y){const w=H[6]*x+H[7]*y+H[8];return[((H[0]*x+H[1]*y+H[2])/w-X0)/(X1-X0)*100,((H[3]*x+H[4]*y+H[5])/w-Y0)/(Y1-Y0)*100]}
+function pose(t){const p=CFG.path;let i=1;while(i<p.length-1&&p[i].t<t)i++;const a=p[i-1],b=p[i],u=Math.max(0,Math.min(1,(t-a.t)/((b.t-a.t)||1)));let dh=((b.h-a.h+540)%360)-180;return{x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,h:a.h+dh*u}}
+$('#route').setAttribute('points',CFG.path.map(q=>P(q.x,q.y).join(',')).join(' '));
+let dur=1,pan=.5,target=0,auto=false,last=0,drag=null,gyro=null;
+V.src=CFG.video;V.addEventListener('loadedmetadata',()=>{dur=V.duration;layout();draw()});
+function layout(){const h=innerHeight,w=h*(V.videoWidth/V.videoHeight||16/9);V.style.width=w+'px';V.style.height=h+'px';const max=Math.max(0,w-innerWidth);V.style.transform=`translateX(${-pan*max}px)`;return max}
+function draw(){const t=V.currentTime||0,o=pose(t);const vis=innerWidth/(parseFloat(V.style.width)||innerWidth);const yaw=o.h-(pan-.5)*(1-vis)*CFG.hfov;
+  const f=Math.max(12,vis*CFG.hfov/2)*Math.PI/180,hr=yaw*Math.PI/180,L=3.6,pts=[P(o.x,o.y)];
+  for(let k=0;k<=6;k++){const a=hr-f+2*f*k/6;pts.push(P(o.x-Math.sin(a)*L,o.y+Math.cos(a)*L))}
+  $('#cone').setAttribute('points',pts.map(q=>q.join(',')).join(' '));const d=P(o.x,o.y);$('#dot').style.left=d[0]+'%';$('#dot').style.top=d[1]+'%';
+  let r=CFG.rooms[0];CFG.rooms.forEach(q=>{if(t>=q.t)r=q});if($('#ch').textContent!==r.n){$('#ch').textContent=r.n;$('#cp').textContent=r.d}
+  $('#fill').style.width=(t/dur*100)+'%'}
+/* walking: swipe up = forward, down = back. Horizontal drag = look around. */
+S.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,p:pan,t:target};setAuto(false);S.setPointerCapture(e.pointerId)});
+S.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;const max=parseFloat(V.style.width)-innerWidth;
+  if(max>0)pan=Math.max(0,Math.min(1,drag.p+dx/max*1.4));target=Math.max(0,Math.min(dur,drag.t-dy/innerHeight*dur*0.9));layout()});
+S.addEventListener('pointerup',()=>drag=null);S.addEventListener('pointercancel',()=>drag=null);
+addEventListener('wheel',e=>{target=Math.max(0,Math.min(dur,target+e.deltaY*.004));setAuto(false)},{passive:true});
+function setAuto(on){auto=on;$('#play').textContent=on?'❚❚':'▶';if(on&&target>=dur-.05)target=0}
+$('#play').onclick=()=>setAuto(!auto);
+function onGyro(e){if(e.gamma==null)return;if(gyro==null)gyro={g:e.gamma,p:pan};pan=Math.max(0,Math.min(1,gyro.p+(e.gamma-gyro.g)/60));if(!drag)layout()}
+$('#go').onclick=async()=>{$('#hint').style.opacity=0;setTimeout(()=>$('#hint').remove(),400);
+  try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){if(await DeviceOrientationEvent.requestPermission()==='granted')addEventListener('deviceorientation',onGyro)}else addEventListener('deviceorientation',onGyro)}catch(e){}
+  V.play().then(()=>V.pause()).catch(()=>{});setAuto(true)};
+$('#again').onclick=()=>{$('#end').style.display='none';target=0;V.currentTime=0;setAuto(true)};
+let seeking=false;V.addEventListener('seeked',()=>seeking=false);
+function frame(now){const dt=Math.min(.05,last?(now-last)/1000:0);last=now;
+  if(auto){target=Math.min(dur,target+dt);if(target>=dur){setAuto(false);setTimeout(()=>{if(target>=dur-.05)$('#end').style.display='grid'},700)}}
+  if(!seeking&&Math.abs((V.currentTime||0)-target)>0.02){seeking=true;V.currentTime=target}
+  draw();requestAnimationFrame(frame)}
+addEventListener('resize',layout);requestAnimationFrame(frame);
+</script>
+</body>
+</html>
