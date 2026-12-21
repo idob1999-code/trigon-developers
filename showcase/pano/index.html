@@ -29,13 +29,13 @@ html,body{margin:0;height:100%;background:#0d0b09;color:#f6efe2;font-family:syst
 <canvas id="c"></canvas>
 <div class="top"><div class="t">THE WHITE · סיור 360° בפנטהאוז</div><a class="btn" href="../v2/#PH" aria-label="סגירה">✕</a></div>
 <div class="map"><img src="../src/ph_map.jpg" alt="מפת הפנטהאוז"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon id="cone" fill="#f0c45c99" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><b id="dot"></b></div>
-<div class="tag">פנורמה לדוגמה · רינדור מהתוכנית</div>
+<div class="tag">360° · הדמיה לדוגמה</div>
 <div class="cap"><small>הפנטהאוז · קומה 8</small><h3 id="ch">סלון</h3><p id="cp">ויטרינה לרחוב · 15 × 6 מ׳</p></div>
 <div class="hint" id="hint"><h4>סיור 360°</h4><p>↔️ גוררים כדי להסתכל לכל כיוון</p><p>📱 או מזיזים את הטלפון</p><button id="go">התחלה</button></div>
 <script type="module">
 import * as THREE from 'three';
 /* Points: plan metres, heading of the panorama centre (Blender: view dir = (-sin h, cos h)). */
-const PTS=[{id:'living',x:22.6,y:2.6,h:98,img:'pano_living.jpg',n:'סלון',d:'ויטרינה לרחוב · 15 × 6 מ׳'}];
+const PTS=[{id:'living',x:22.6,y:2.6,h:98,img:'ai_living_360.jpg',n:'סלון',d:'ויטרינה לרחוב · 15 × 6 מ׳'}];
 const Hm=[45.4,15.52356202,63.5,0.0,-18.68641719,644.0,0,0.02460152,1.0],X0=55,Y0=140,X1=1215,Y1=700;
 function P(x,y){const w=Hm[6]*x+Hm[7]*y+Hm[8];return[((Hm[0]*x+Hm[1]*y+Hm[2])/w-X0)/(X1-X0)*100,((Hm[3]*x+Hm[4]*y+Hm[5])/w-Y0)/(Y1-Y0)*100]}
 const cv=document.getElementById('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -59,7 +59,7 @@ window.__v=()=>({lon,lat,fov:C.fov});function draw(){
   for(let k=0;k<=6;k++){const a=hr-f+2*f*k/6;pts.push(P(cur.x-Math.sin(a)*L,cur.y+Math.cos(a)*L))}
   document.getElementById('cone').setAttribute('points',pts.map(q=>q.join(',')).join(' '));const d=P(cur.x,cur.y);const b=document.getElementById('dot');b.style.left=d[0]+'%';b.style.top=d[1]+'%';
   R.render(S,C);requestAnimationFrame(draw)}
-lon=100;draw();
+lon=170;draw();
 </script>
 </body>
 </html>
