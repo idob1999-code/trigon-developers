@@ -9,6 +9,7 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="walk.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
+<style>body.guided #t-film,body.guided #t-real,body.guided #t-dims,body.guided .how,body.guided #film2{display:none!important}body.guided .real figcaption{bottom:auto;top:calc(env(safe-area-inset-top) + 118px)}</style>
 </head>
 <body>
 <div id="stage" aria-label="סיור בגוף ראשון בפנטהאוז"></div>
@@ -70,6 +71,14 @@
 const open=()=>{box.style.display='flex';v.currentTime=0;v.play().catch(()=>{})},close=()=>{v.pause();box.style.display='none'};
 document.getElementById('t-film').onclick=open;document.getElementById('film2').onclick=open;document.getElementById('filmx').onclick=close;v.onended=close})();
 </script>
+<div id="gend" style="position:fixed;inset:0;z-index:30;display:none;place-items:center;background:#000a;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)">
+  <div style="background:#15110d;border:1px solid #ffffff30;border-radius:18px;padding:22px 20px;width:min(340px,88vw);text-align:center;color:#fff">
+    <h3 style="margin:0 0 6px;font-size:22px">אהבתם את הפנטהאוז?</h3><p style="margin:0 0 16px;opacity:.75;font-size:14px">5 חדרים · 203 מ"ר · גג 181 מ"ר עם בריכה</p>
+    <a href="../v2/#PH&book" style="display:block;background:#e9c46a;color:#111;font-weight:800;text-decoration:none;border-radius:14px;padding:14px;margin-bottom:10px">תיאום ביקור</a>
+    <button id="g-free" style="display:block;width:100%;background:transparent;color:#fff;border:1px solid #fff5;border-radius:14px;padding:12px;margin-bottom:8px;font:inherit">להסתובב בדירה לבד</button>
+    <button id="g-again" style="display:block;width:100%;background:transparent;color:#fff;border:0;padding:8px;font:inherit;opacity:.8">לצפות שוב</button>
+  </div></div>
+<script>if(new URLSearchParams(location.search).has('guided')){document.body.classList.add('guided');document.getElementById('t-back').href='../v2/#PH'}</script>
 <script type="module" src="walk.js"></script>
 </body>
 </html>

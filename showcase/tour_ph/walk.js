@@ -21,6 +21,7 @@ const ease = t => t * t * (3 - 2 * t);
 let composer = null, aoPending = false;
 let spec, renderer, scene, camera, route = [], total = 0, chapters = [];
 let realEl = null, realOn = false, still = 0;
+let GUIDED = new URLSearchParams(location.search).has('guided'), gNext = 0, gHold = 0, gDone = false;
 let s = 0, target = 0, auto = false, yawOff = 0, pitch = -0.04, drag = null, dirty = true, last = 0, curCh = -1, idle = 0;
 
 /* ---------------- materials (procedural textures: no external assets) ---------------- */
@@ -401,7 +402,7 @@ function realUpdate(dt, moving) {
   if (!spec.reality) return;
   still = moving || drag ? 0 : still + dt;
   const ch = chapters[curCh], r = ch && spec.reality[ch.id], at = ch && Math.abs(s - ch.s) < .35 && Math.abs(yawOff) < .25;
-  const want = !!(r && at && still > 1.1 && !auto && document.body.dataset.real !== 'off');
+  const want = GUIDED ? !!(r && gHold > 0 && gHold < 3.6 && Math.abs(s - ch.s) < .35) : !!(r && at && still > 1.1 && !auto && document.body.dataset.real !== 'off');
   if (want && !realOn) { realEl.querySelector('img').src = r.src; realEl.querySelector('figcaption').textContent = r.note || 'הדמיה מציאותית מאותה נקודה'; }
   if (want !== realOn) { realOn = want; realEl.classList.toggle('on', want); }
 }
@@ -409,7 +410,10 @@ function realUpdate(dt, moving) {
 /* ---------------- loop ---------------- */
 function frame(now) {
   const dt = Math.min(.05, last ? (now - last) / 1000 : 0); last = now;
-  if (auto) { target = Math.min(total, target + dt * .75); if (target >= total) setAuto(false); }
+  if (GUIDED && gHold > 0) { gHold -= dt; if (gHold <= 0) { if (gNext >= chapters.length) guidedEnd(); else setAuto(true); } }
+  if (auto) { target = Math.min(total, target + dt * (GUIDED ? 1.4 : .75));
+    if (GUIDED && gNext < chapters.length && target >= chapters[gNext].s) { target = chapters[gNext].s; gNext++; setAuto(false); gHold = 4.2; }
+    else if (target >= total) { setAuto(false); if (GUIDED) gHold = gHold || 1.5, gNext = chapters.length; } }
   const before = s;
   if (fast) { const step = fast * dt; s = Math.abs(target - s) <= step ? target : s + Math.sign(target - s) * step; if (s === target) fast = 0; }
   else s += (target - s) * Math.min(1, dt * 5.5);
@@ -431,6 +435,7 @@ async function boot() {
   const btn = $('enter'); btn.disabled = true; $('status').textContent = 'בונה את הבית…';
   try {
     spec = await (await fetch('assets/spec.json')).json();
+    if (GUIDED) spec.reality = Object.fromEntries(['entry','living','dining','terrace','pool','master'].map(k => [k, {src: '../src/int/ph_' + k + '.jpg', note: 'הדמיה מציאותית מאותה נקודה'}]));
     renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: 'high-performance'});
     renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 700 ? 1.6 : 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
@@ -461,7 +466,13 @@ async function boot() {
     $('intro').classList.add('gone'); setTimeout(() => $('intro').remove(), 800);
     window.__api = {pose: t => pose(t), go: t => { s = target = t; fast = 0; apply(); dirty = true; }, total: () => total, chapters: () => chapters, look: (y, p = -.04) => { yawOff = y; pitch = p; dirty = true; }};
     if (Q.has('auto')) setAuto(true);
+    if (GUIDED) { hideHint(); gHold = 1.2; }
   } catch (e) { console.error(e); btn.disabled = false; $('status').textContent = 'הטעינה נכשלה. אפשר לנסות שוב.'; }
+}
+function guidedEnd() {
+  if (gDone) return; gDone = true; const e = $('gend'); e.style.display = 'grid';
+  $('g-again').onclick = () => { e.style.display = 'none'; gDone = false; gNext = 0; s = target = 0; apply(); dirty = true; gHold = 1; };
+  $('g-free').onclick = () => { e.style.display = 'none'; GUIDED = false; document.body.classList.remove('guided'); };
 }
 $('enter').onclick = boot;
 if (Q.has('go')) boot();

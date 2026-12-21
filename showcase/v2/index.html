@@ -182,8 +182,8 @@ function sheet(){const u=sel;if(!u){$('#sheet').innerHTML='';return}
   $('#sub').textContent=`${fl===0?'קרקע':fl===8?'פנטהאוז · קומה 8':'קומה '+fl} · ${t} ${u.id}`;
   $('#sheet').innerHTML=`<div><div class="srow"><h2>${t} ${u.id}</h2><span class="st ${u.status}">${ST[u.status]}</span><span class="price">${money(u.price)}</span></div>
    <div class="meta">${u.rooms} חדרים · ${u.sqm} מ"ר · ${u.extra||''}</div></div>
-   ${u.id==='PH'?`<button class="go" id="aGo">▶ צפייה בדירה<small>סיור בדירה · ${rooms.map(r=>r.n).join(', ')}</small></button>`:`<button class="go" id="aGo">▶ צפייה בדירה לדוגמה<small>בדמו פתוחה לצפייה דירה אחת · הפנטהאוז</small></button>`}`;
-  $('#aGo').onclick=()=>{if(u.id!=='PH')go(8,'PH');playReel()};
+   ${u.id==='PH'?`<button class="go" id="aGo">▶ צפייה בדירה<small>סיור מודרך בכל הדירה · מהכניסה ועד הבריכה</small></button>`:`<button class="go" id="aGo">▶ צפייה בדירה לדוגמה<small>בדמו פתוח לסיור הפנטהאוז</small></button>`}`;
+  $('#aGo').onclick=()=>{location.href='../tour_ph/?go&guided'};
 }
 function reelOf(u){if(u.id==='PH')return '../src/ph_reel.mp4';if(u.type==='garden')return '../src/reels/reel_G.mp4';let L=u.id.slice(-1);if(u.floor===7)L={A:'A',B:'B',C:'D'}[L];return '../src/reels/reel_'+L+'.mp4'}
 const PHT=[[0,'living','סלון'],[5,'kitchen','מטבח'],[11,'master','סוויטת הורים'],[15.5,'terrace','יציאה לגג'],[19,'pool','בריכה בשקיעה']];
@@ -224,7 +224,7 @@ async function sync(){try{const t=await (await fetch(CSV+'&t='+Date.now(),{cache
   const h=rows.shift(),iA=h.indexOf('דירה'),iP=h.indexOf('מחיר'),iS=h.indexOf('סטטוס'),MAP={'זמינה':'available','שמורה':'reserved','נמכרה':'sold'};
   rows.forEach(r=>{const u=D.units.find(x=>x.id===r[iA]);if(!u)return;if(+r[iP])u.price=+r[iP];if(MAP[r[iS]])u.status=MAP[r[iS]]});sheet()}catch(e){}}
 sync();setInterval(sync,60000);
-const h=(location.hash||'').slice(1);const hu=D.units.find(u=>u.id===h);hu?go(hu.floor,hu.id):go(/^f\d$/.test(h)?+h[1]:4);
+const h=(location.hash||'').slice(1).split('&')[0];if(location.hash.includes('&book'))setTimeout(()=>book(),600);const hu=D.units.find(u=>u.id===h);hu?go(hu.floor,hu.id):go(/^f\d$/.test(h)?+h[1]:4);
 </script>
 </body>
 </html>
