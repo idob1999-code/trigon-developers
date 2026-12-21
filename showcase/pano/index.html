@@ -49,7 +49,7 @@ addEventListener('resize',size);size();
 cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,lon,lat};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!drag)return;const k=C.fov/innerHeight;lon=drag.lon+(e.clientX-drag.x)*k;lat=Math.max(-70,Math.min(70,drag.lat+(e.clientY-drag.y)*k))});
 cv.addEventListener('pointerup',()=>drag=null);
-function gyro(e){if(e.alpha==null)return;if(!gy)gy={a:e.alpha,b:e.beta,lon,lat};if(drag)return;lon=gy.lon+(e.alpha-gy.a);lat=Math.max(-70,Math.min(70,gy.lat+(e.beta-gy.b)*.8))}
+let lastG=null;function gyro(e){if(e.alpha==null||e.beta==null)return;const g={a:e.alpha,b:e.beta};if(lastG&&!drag){let da=g.a-lastG.a;if(da>180)da-=360;if(da<-180)da+=360;const db=g.b-lastG.b;if(Math.abs(da)<20&&Math.abs(db)<20){lon-=da;lat=Math.max(-70,Math.min(70,lat+db*.8))}}lastG=g}
 document.getElementById('go').onclick=async()=>{document.getElementById('hint').remove();try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){if(await DeviceOrientationEvent.requestPermission()==='granted')addEventListener('deviceorientation',gyro)}else addEventListener('deviceorientation',gyro)}catch(e){}};
 window.__v=()=>({lon,lat,fov:C.fov});function draw(){
   const phi=THREE.MathUtils.degToRad(90-lat),th=THREE.MathUtils.degToRad(lon);
