@@ -246,6 +246,18 @@ body.dimmed .proof{display:none}
   .pl-top h2{font-size:17px}
 }
 @media (max-width:700px){body.tags-on header .brand p{display:none}}
+
+/* unified boutique language (21.12 review): dark warm glass + solid gold, same as the apartment screen */
+.tstrip{position:fixed;left:0;right:0;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;border-bottom:1px solid #e9c46a40;background:linear-gradient(90deg,#1a150f,#2a2116);color:#f3e6c4;font:inherit;font-size:12px;padding:calc(6px + env(safe-area-inset-top)) 14px 6px;text-decoration:none}
+.tstrip b{letter-spacing:.12em;color:#e9c46a}.tstrip em{font-style:normal;color:#e9c46a;font-weight:700}
+header{top:calc(30px + env(safe-area-inset-top))!important}
+.live{background:#120f0cd9!important;border:1px solid #ffffff2e!important;color:#f6efe2!important}
+.proof{background:#120f0cd9!important;border:1px solid #e9c46a55!important;color:#f6efe2!important}
+.proof small{color:#e9c46a!important;opacity:1!important}
+.cta{background:#e9c46a!important;color:#111!important;border:0!important;box-shadow:0 10px 30px #0008!important}
+.chip{background:#120f0cd9!important;color:#f6efe2!important;border:1px solid #ffffff2e!important}
+.chip.act{background:#f6efe2!important;color:#111!important}.chip.act small{color:#555!important}
+@media (max-width:700px){.proof{top:calc(110px + env(safe-area-inset-top))!important}}
 </style>
 </head>
 <body>
@@ -263,6 +275,7 @@ body.dimmed .proof{display:none}
   <div id="tags"></div><div id="fade"></div>
 </div>
 
+<a class="tstrip" href="v2/#PH&dev"><span>דמו של <b>TRIGON</b> · ככה ייראה הפרויקט שלכם</span><em>לפרטים ←</em></a>
 <header>
   <div class="brand">
     <h1>THE WHITE</h1>
