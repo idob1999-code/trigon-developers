@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>THE WHITE · תל אביב · פרויקט תצוגה של TRIGON</title>
+<meta name="claude:search" content="An interactive building selector: a photoreal white Tel Aviv residential tower where each floor lights up with price and availability. Visitors filter by room count, tap a floor and see its apartments with status. A real-estate floor picker and availability map, marked as a TRIGON showcase project with sample prices.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#E9C46A;--gold2:#F6DFA0;--ink:#fff;--mut:rgba(255,255,255,.66);--glass:rgba(14,16,22,.62);--line:rgba(255,255,255,.14);--ok:#7BE0A6;--res:#F2B45C;--sold:#9aa0aa}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:clip;background:#0b0c10;color:var(--ink);font-family:Heebo,system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;overflow:hidden;background:linear-gradient(#cdd9e6 0,#d9e1ea 38%,#0b0c10 38.1%)}
+#fade{position:fixed;left:0;right:0;bottom:0;height:0;background:linear-gradient(#0b0c1000,#0b0c10 70%);pointer-events:none;z-index:1}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+#scene image{transition:filter 1.2s ease}
+.dimmed #scene image{filter:brightness(.62) saturate(.9)}
+.fl{fill:var(--gold);fill-opacity:0;stroke:var(--gold2);stroke-opacity:0;stroke-width:1.4;cursor:pointer;transition:fill-opacity .35s,stroke-opacity .35s;vector-effect:non-scaling-stroke}
+.fl.on{fill-opacity:.08;stroke-opacity:.45}
+.fl.match{fill-opacity:.13;stroke-opacity:.9;animation:breathe 3.2s ease-in-out infinite}
+.fl.none{fill:#0b0c10;fill-opacity:.42;stroke-opacity:0;animation:none}
+.fl.hot{fill-opacity:.34!important;stroke-opacity:1!important;animation:none}
+.fl.sel{fill-opacity:.36!important;stroke:#fff;stroke-opacity:1!important;stroke-width:2.2;animation:none}
+@keyframes breathe{0%,100%{fill-opacity:.10}50%{fill-opacity:.22}}
+#glow{filter:blur(6px);pointer-events:none}
+.tag{position:absolute;pointer-events:auto;cursor:pointer;transform:translate(-50%,-50%);background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:500;white-space:nowrap;opacity:0;transition:opacity .4s}
+.tag b{color:var(--gold2);font-weight:700}
+.tags-on .tag{opacity:1}
+.tag.none{opacity:0!important}
+header{position:absolute;top:0;right:0;left:0;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;background:linear-gradient(#0009,#0000);pointer-events:none;z-index:5}
+.brand{pointer-events:auto}
+.brand h1{font-size:22px;font-weight:800;letter-spacing:.06em}
+.brand p{font-size:13px;color:var(--mut);margin-top:2px}
+.live{display:flex;align-items:center;gap:8px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:14px;padding:8px 12px;pointer-events:auto}
+.live .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 #7BE0A6aa;animation:ping 2s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 #7BE0A6aa}80%,100%{box-shadow:0 0 0 10px #7BE0A600}}
+.live b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.live span{font-size:12px;color:var(--mut);line-height:1.15}
+#bar{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(760px,calc(100% - 24px))}
+.hint{font-size:13px;color:rgba(255,255,255,.85);text-shadow:0 1px 8px #000;text-align:center;transition:opacity .4s}
+.cta{display:block;width:100%;max-width:440px;margin:0 auto 10px;background:#E9C46A;color:#15110d;border:0;border-radius:16px;padding:15px 18px;font:inherit;font-size:17px;font-weight:800;box-shadow:0 8px 28px #e9c46a55;cursor:pointer;animation:ctaPulse 2.6s ease-in-out infinite}
+.cta small{display:block;font-size:12px;font-weight:500;opacity:.75;margin-top:1px}
+@keyframes ctaPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+.chips{display:flex;gap:6px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;padding:6px;overflow-x:auto;max-width:100%;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:500;padding:9px 13px;border-radius:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.1;transition:background .25s,color .25s}
+.chip small{font-size:11px;color:var(--mut);font-weight:400;margin-top:3px}
+.chip.act{background:var(--gold);color:#17130a}
+.chip.act small{color:#3d3216}
+.chip:disabled{opacity:.35}
+#tip{position:fixed;z-index:7;pointer-events:none;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;padding:10px 13px;min-width:170px;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s}
+#tip.show{opacity:1;transform:none}
+#tip h4{font-size:15px;font-weight:700}
+#tip p{font-size:13px;color:var(--mut);margin-top:3px}
+#tip .pr{color:var(--gold2);font-weight:700;font-size:15px;margin-top:5px}
+#panel{position:fixed;z-index:9;top:0;bottom:0;left:0;width:min(400px,92vw);background:rgba(12,13,18,.86);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-right:1px solid var(--line);transform:translateX(-102%);transition:transform .45s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom))}
+#panel.open{transform:none}
+.ph{display:flex;justify-content:space-between;align-items:center}
+.ph h2{font-size:24px;font-weight:800}
+.ph p{font-size:13px;color:var(--mut)}
+.x{border:1px solid var(--line);background:transparent;color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer}
+.nav{display:flex;gap:6px;margin:12px 0 4px}
+.nav button{flex:1;border:1px solid var(--line);background:transparent;color:#fff;font:inherit;font-size:13px;padding:8px;border-radius:10px;cursor:pointer}
+.list{overflow-y:auto;flex:1;margin-top:10px;display:flex;flex-direction:column;gap:10px;padding-bottom:6px}
+.apt{border:1px solid var(--line);border-radius:16px;padding:13px 14px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;background:rgba(255,255,255,.03);transition:border-color .2s,background .2s}
+.apt.m{border-color:#E9C46A88;background:rgba(233,196,106,.07)}
+.apt.sold{opacity:.5}
+.apt h3{font-size:16px;font-weight:700}
+.apt .meta{font-size:13px;color:var(--mut);grid-column:1}
+.apt .price{font-size:17px;font-weight:800;color:var(--gold2);text-align:left;align-self:center;grid-row:1/3;grid-column:2}
+.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;margin-inline-start:6px;vertical-align:2px}
+.pill.available{background:#7BE0A622;color:var(--ok)}
+.pill.reserved{background:#F2B45C22;color:var(--res)}
+.pill.sold{background:#ffffff14;color:var(--sold)}
+.apt .go{grid-column:1/3;margin-top:9px;border:0;border-radius:11px;background:#fff;color:#111;font:inherit;font-weight:700;font-size:14px;padding:10px;cursor:pointer}
+.apt.sold .go{display:none}
+.foot{font-size:11px;color:var(--mut);margin-top:10px;line-height:1.5}
+.badge{position:absolute;z-index:4;bottom:calc(16px + env(safe-area-inset-bottom));right:16px;display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mut);background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:6px 10px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.badge b{color:#fff;letter-spacing:.14em;font-size:12px}
+.legend{position:absolute;z-index:4;bottom:calc(16px + env(safe-area-inset-bottom));left:16px;display:flex;gap:10px;font-size:11px;color:var(--mut);background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:4px}
+#toast{position:fixed;z-index:12;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);background:rgba(12,13,18,.92);border:1px solid var(--line);border-radius:16px;padding:16px 20px;font-size:15px;text-align:center;opacity:0;pointer-events:none;transition:.25s;max-width:80vw}
+#toast.show{opacity:1;transform:translate(-50%,-50%)}
+#drone{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:19;background:#0b0c10;transition:opacity .9s}
+#skipD{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:21;background:#ffffffd9;border:0;border-radius:12px;font:inherit;font-size:13px;font-weight:700;padding:7px 14px;cursor:pointer}
+#intro{position:absolute;inset:0;z-index:20;background:#0b0c10;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;transition:opacity 1s}
+#intro b{letter-spacing:.4em;font-size:15px;font-weight:500}
+#intro span{font-size:12px;color:var(--mut);letter-spacing:.2em}
+@media (max-width:820px){
+  .brand h1{font-size:18px}.brand p{font-size:12px}
+  .live b{font-size:17px}
+  .badge,.legend{display:none}
+  #panel{top:auto;left:0;right:0;width:100%;height:min(74vh,620px);border-right:0;border-top:1px solid var(--line);border-radius:22px 22px 0 0;transform:translateY(104%)}
+  #panel.open{transform:none}
+  .tag{font-size:10.5px;padding:2px 8px}
+  .chip{font-size:13px;padding:8px 11px}
+}
+@media (max-width:820px) and (orientation:portrait){
+  .mlegend{display:flex}
+}
+.mlegend{display:none;gap:10px;font-size:11px;color:var(--mut)}
+.mlegend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-inline-end:4px}
+
+.proof{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:12;display:flex;align-items:center;gap:8px;background:#fffffff2;border:1px solid #0000001a;border-radius:14px;padding:6px 10px 6px 6px;font:inherit;font-size:13px;font-weight:700;color:#1b1c20;cursor:pointer;box-shadow:0 6px 20px #0002}
+.proof img{width:44px;height:30px;object-fit:cover;border-radius:8px}
+.proof small{display:block;font-size:11px;color:#6b6d74;font-weight:500}
+body.dimmed .proof{display:none}
+@media (max-width:820px){.proof{bottom:auto;top:calc(64px + env(safe-area-inset-top));left:10px;font-size:12px}}
+.pmodal{position:fixed;inset:0;z-index:70;background:#0b0c10e6;display:flex;align-items:center;justify-content:center;padding:16px}
+.pmodal .pc{background:#fff;border-radius:18px;max-width:560px;width:100%;overflow:hidden;color:#1b1c20}
+.pmodal .pc img{width:100%;aspect-ratio:1200/630;object-fit:cover;display:block}
+.pmodal .pb{padding:16px;display:flex;flex-direction:column;gap:10px}
+.pmodal h3{font-size:20px;font-weight:800}.pmodal p{font-size:14px;color:#55575e;line-height:1.55}
+.pmodal .row{display:flex;gap:8px}
+.pmodal .row a,.pmodal .row button{flex:1;text-align:center;border:0;border-radius:12px;font:inherit;font-weight:700;font-size:15px;padding:12px;cursor:pointer;text-decoration:none}
+.enter{position:relative;border:0;border-radius:16px;min-height:170px;background:#222 center/cover no-repeat;cursor:pointer;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:14px;text-align:right;font:inherit}
+.enter:after{content:'';position:absolute;inset:0;background:linear-gradient(to top,#000000b0,#0000 60%)}
+.enter .et,.enter .es{position:relative;z-index:1;color:#fff}.enter .et{font-size:21px;font-weight:800}.enter .es{font-size:12px;opacity:.9;margin-top:3px}
+.cta2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cta2 .cbtn{padding:12px 8px;font-size:15px}
+.reel{position:fixed;inset:0;z-index:80;background:#000;color:#fff}.reel video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.reel .ttop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 26px;background:linear-gradient(#000a,#0000)}
+.rbot{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:30px 12px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#000b 45%)}
+.tour{position:fixed;inset:0;z-index:80;background:#000;color:#fff;touch-action:none}
+.tstage{position:absolute;inset:0;overflow:hidden;cursor:grab}
+.tstage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .25s;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.ttop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 26px;background:linear-gradient(#000a,#0000)}
+.ttop b{font-size:17px}.ttop span{font-size:14px;opacity:.9}.ttop>div{flex:1}
+.tx{background:#fff;color:#111;border:0;border-radius:12px;width:40px;height:40px;font-size:18px;font-weight:700;cursor:pointer}
+.tbadge{font-size:11px!important;background:#ffffff26;border-radius:8px;padding:3px 8px}
+.tbot{position:absolute;left:0;right:0;bottom:0;padding:30px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#000c 40%);display:flex;flex-direction:column;gap:10px}
+.tfl label{font-size:14px}.tfl input{width:100%;direction:ltr;accent-color:#E9C46A}
+.ttabs{display:flex;gap:6px}.ttabs button{flex:1;background:#ffffff22;color:#fff;border:1px solid #ffffff33;border-radius:12px;font:inherit;font-size:14px;font-weight:700;padding:10px 4px;cursor:pointer}
+.ttabs button.on{background:#fff;color:#111}
+.tlead{width:100%}
+.tour.iscut .thint{display:none}
+.tcin{position:absolute;border-radius:6px;overflow:visible}.tcin img{width:100%;height:100%;display:block;pointer-events:none}
+.tcin svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tpin{position:absolute;transform:translate(-50%,-150%);background:#E9C46A;color:#111;font-size:12px;font-weight:800;border-radius:8px;padding:3px 8px;white-space:nowrap}
+.tpin.w{background:#fff}
+.tour.iscut .tstage{background:#0d0f13}
+.tcap{font-size:15px;font-weight:700}.tcap small{font-weight:400;opacity:.8}
+.thint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#0009;border-radius:12px;padding:8px 14px;font-size:13px;pointer-events:none;transition:opacity .4s}
+@media (max-width:820px){
+ #plan.noplan .pl-svgwrap{display:none}
+ #plan.noplan .card{max-height:none;flex:1}
+ .pl-svgwrap{align-items:flex-start;padding:8px 8px 0}
+ .vtog{top:14px;left:14px}
+ .card{max-height:58vh;gap:10px;padding:14px}
+ .card h3{font-size:22px}.cprice{font-size:24px}
+ .proof{top:calc(78px + env(safe-area-inset-top))!important;bottom:auto!important;left:12px!important;right:auto!important;transform:none;padding:3px 9px 3px 3px;font-size:11px}
+ .proof b{font-size:11.5px}
+ .proof img{width:34px;height:24px}
+}
+/* ---- screen 3: floor plan + apartment card ---- */
+.p3d{position:relative;width:100%;max-width:1264px;aspect-ratio:1264/848;max-height:100%;overflow:hidden;border-radius:16px}
+.p3in{position:absolute;inset:0;transition:transform .8s cubic-bezier(.2,.7,.2,1);transform-origin:0 0}
+.p3d img{width:100%;height:100%;display:block;border-radius:16px;object-fit:fill;background:#efece6}
+.p3d svg{position:absolute;inset:0;width:100%;height:100%}
+.p3d .un{stroke:#1b1c2033;stroke-width:1.5;vector-effect:non-scaling-stroke;fill:transparent;cursor:pointer;transition:fill .3s}
+.p3d .un:hover{fill:#E9C46A33}.p3d .un.sel{fill:#E9C46A40;stroke:#E9C46A;stroke-width:3}
+.p3d .un.sold{fill:#1b1c2040}.p3d .un.reserved{fill:#F2B45C26}
+.p3lab{position:absolute;transform:translate(-50%,-50%);background:#fffffff2;border-radius:12px;padding:4px 12px;text-align:center;pointer-events:none;box-shadow:0 4px 14px #0003;line-height:1.15}
+.p3lab b{display:block;font-size:17px;font-weight:800}.p3lab span{font-size:12px;font-weight:700}
+.vtog{position:absolute;top:12px;left:12px;display:flex;background:#fff;border:1px solid #0000001a;border-radius:12px;overflow:hidden;z-index:2}
+.vtog button{border:0;background:none;font:inherit;font-size:13px;font-weight:700;padding:8px 12px;cursor:pointer;color:#1b1c20}
+.vtog button.on{background:#1b1c20;color:#fff}
+.p3in.z .p3lab{opacity:0;transition:opacity .3s}
+.p3note{position:absolute;bottom:10px;right:12px;font-size:11px;color:#6b6d74;pointer-events:none}
+
+#plan{position:fixed;inset:0;z-index:15;background:#F3F1EC;color:#1b1c20;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .45s}
+#plan.open{opacity:1;pointer-events:auto}
+#plan .p3d{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+#plan:not(.open) .p3d{transform:scale(.92)}
+.pl-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid #0000000f;background:#fff}
+.pl-top h2{font-size:20px;font-weight:800}.pl-top p{font-size:12px;color:#6b6d74}
+.pl-back{border:1px solid #0000001a;background:#fff;border-radius:12px;font:inherit;font-size:14px;padding:8px 12px;cursor:pointer;color:#1b1c20}
+.pl-flr{display:flex;gap:4px}
+.pl-flr button{border:1px solid #0000001a;background:#fff;border-radius:10px;width:36px;height:36px;font:inherit;font-weight:700;cursor:pointer;color:#1b1c20}
+.pl-flr button:disabled{opacity:.3}
+.pl-body{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0}
+.pl-svgwrap{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;padding:10px}
+#psvg{width:100%;height:100%;max-height:100%}
+.rm{stroke:#bdb8ae;stroke-width:1}
+.rmt{font-size:12px;fill:#55575e;text-anchor:middle;font-family:Heebo,sans-serif}
+.rma{font-size:10.5px;fill:#8a8c92;text-anchor:middle;font-family:Heebo,sans-serif}
+.un{fill:transparent;stroke:#1b1c20;stroke-width:6;cursor:pointer;transition:fill .3s}
+.un.available{fill:#E9C46A00}
+.un.available:hover,.un.hot{fill:#E9C46A33}
+.un.sel{fill:#E9C46A55;stroke:#B8860B!important;stroke-width:7!important}
+.un.reserved{fill:#F2B45C1f}
+.un.sold{fill:#1b1c2014}
+.ulab{font-family:Heebo,sans-serif;font-weight:800;font-size:22px;fill:#1b1c20;text-anchor:middle;pointer-events:none}
+.ust{font-family:Heebo,sans-serif;font-size:13px;font-weight:700;text-anchor:middle;pointer-events:none}
+.card{background:#fff;border-right:1px solid #0000000f;padding:18px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.card .empty{color:#6b6d74;font-size:15px;line-height:1.6;margin-top:8px}
+.card h3{font-size:26px;font-weight:800;display:flex;align-items:center;gap:8px}
+.card .sub{font-size:14px;color:#55575e}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi{background:#F6F4EF;border-radius:12px;padding:10px}
+.kpi b{display:block;font-size:18px;font-weight:800}.kpi span{font-size:12px;color:#6b6d74}
+.cprice{font-size:28px;font-weight:800;color:#8a6510}
+.rooms{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:14px;border-top:1px solid #0000000f;padding-top:10px}
+.rooms span:nth-child(even){color:#6b6d74;text-align:left}
+.cbtn{border:0;border-radius:14px;font:inherit;font-weight:700;font-size:16px;padding:14px;cursor:pointer}
+.cbtn.pri{background:#1b1c20;color:#fff}.cbtn.sec{background:#E9C46A;color:#1b1c20}
+.cbtn:disabled{opacity:.45}
+.view{border-radius:14px;overflow:hidden;position:relative;background:#dfe6ec;aspect-ratio:16/9;display:flex;align-items:flex-end}
+.view span{font-size:12px;background:#ffffffcc;margin:8px;border-radius:8px;padding:3px 8px}
+.win{border-radius:14px;overflow:hidden;position:relative;background:#dfe6ec;aspect-ratio:16/9}
+.win img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .25s}
+.win .wtag{position:absolute;top:8px;right:8px;background:#1b1c20cc;color:#fff;font-size:12px;font-weight:700;border-radius:8px;padding:3px 9px}
+.win .wfl{position:absolute;bottom:8px;left:8px;background:#ffffffe6;font-size:13px;font-weight:800;border-radius:8px;padding:3px 9px}
+.wbox{display:flex;flex-direction:column;gap:8px;background:#F6F4EF;border-radius:14px;padding:10px}
+.wbox h4{font-size:15px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.wbox h4 small{font-size:11px;color:#8a8c92;font-weight:500}
+#wr{width:100%;accent-color:#B8860B;direction:ltr}
+.wfull #wr{width:min(90%,700px);accent-color:#E9C46A}
+.win{cursor:zoom-in}
+.wfull{position:fixed;inset:0;z-index:60;background:#0b0c10f2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+.wfull .win{width:min(100%,calc((100vh - 140px)*16/9));cursor:zoom-out}
+.wfull input{width:min(90%,700px)}
+.wfull .wx{position:absolute;top:calc(12px + env(safe-area-inset-top));left:14px;background:#fff;border:0;border-radius:12px;font:inherit;font-weight:700;padding:8px 12px;cursor:pointer}
+.wfull .wcap{color:#fff;font-size:14px;text-align:center}
+.wticks{display:flex;justify-content:space-between;direction:ltr;font-size:11px;color:#8a8c92;margin-top:-4px}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.gal button{border:0;padding:0;border-radius:10px;overflow:hidden;cursor:zoom-in;position:relative;aspect-ratio:16/9;background:#ddd}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.gal span{position:absolute;bottom:4px;right:4px;background:#ffffffe6;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px}
+.wfull .gimg{width:min(100%,calc((100vh - 160px)*16/9));border-radius:14px;display:block}
+.wfull .gnav{display:flex;gap:8px}
+.wfull .gnav button{background:#ffffff1f;color:#fff;border:1px solid #ffffff33;border-radius:10px;font:inherit;font-size:14px;padding:8px 14px;cursor:pointer}
+.wfull .gnav button.on{background:#fff;color:#1b1c20}
+.wsun{font-size:13px;color:#55575e;line-height:1.45}
+.wsun b{color:#1b1c20}
+.note{font-size:11px;color:#8a8c92}
+#lead{display:none;flex-direction:column;gap:8px}
+#lead.open{display:flex}
+#lead input{font:inherit;font-size:16px;border:1px solid #0000001f;border-radius:12px;padding:12px}
+.pl-pill{font-size:12px;border-radius:999px;padding:3px 10px;font-weight:700}
+.pl-pill.available{background:#7BE0A633;color:#1f7a47}.pl-pill.reserved{background:#F2B45C33;color:#8a5a0f}.pl-pill.sold{background:#0000000f;color:#6b6d74}
+@media (max-width:820px){
+  .pl-body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+  .card{border-right:0;border-top:1px solid #0000000f;max-height:52vh;border-radius:18px 18px 0 0;box-shadow:0 -8px 30px #0000001a}
+  .card.min{max-height:none}
+  .pl-top h2{font-size:17px}
+}
+@media (max-width:700px){body.tags-on header .brand p{display:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="scene" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d7dde3"/><stop offset="1" stop-color="#ece4d6"/></linearGradient>
+    </defs>
+    <image href="frame1.jpg" x="0" y="0" width="1376" height="768" preserveAspectRatio="none"/>
+    <linearGradient id="topfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cbd8e6" stop-opacity="1"/><stop offset="1" stop-color="#cbd8e6" stop-opacity="0"/></linearGradient>
+    <rect id="tf" x="-2000" y="-1" width="5376" height="90" fill="url(#topfade)" style="display:none"/>
+    <g id="glow"></g>
+    <g id="floors"></g>
+  </svg>
+  <div id="tags"></div><div id="fade"></div>
+</div>
+
+<header>
+  <div class="brand">
+    <h1>THE WHITE</h1>
+    <p>תל אביב · 30 דירות · קרקע + 8</p>
+  </div>
+  <div class="live" title="מתעדכן מהגיליון">
+    <div class="dot"></div><b id="avail">0</b><span>דירות זמינות<br>בזמן אמת</span>
+  </div>
+</header>
+
+<button class="proof" id="proofB" aria-label="פרויקט אמיתי: גורדון 18"><img src="https://mivnestudio.com/img/og.jpg" alt=""><span>פרויקט אמיתי שבנינו<small>גורדון 18, חיפה · מתוכניות</small></span></button>
+<div id="tip"><h4></h4><p></p><div class="pr"></div></div>
+
+<div id="bar">
+  <button class="cta" id="hint" type="button">בחירת דירה ←</button>
+  <div class="chips" id="chips"></div>
+  <div class="mlegend"><span><i style="background:var(--ok)"></i>זמינה</span><span><i style="background:var(--res)"></i>שמורה</span><span><i style="background:var(--sold)"></i>נמכרה</span><span>· מחירים לדוגמה</span></div>
+</div>
+
+<aside id="panel" aria-label="דירות בקומה">
+  <div class="ph"><div><h2 id="pt"></h2><p id="ps"></p></div><button class="x" id="close" aria-label="סגירה">✕</button></div>
+  <div class="nav"><button id="up">קומה למעלה ↑</button><button id="down">קומה למטה ↓</button></div>
+  <div class="list" id="list"></div>
+  <div class="foot">פרויקט תצוגה של TRIGON. כל הנתונים והמחירים לדוגמה. אצל יזם: הצוות מעדכן מחיר וזמינות בגיליון גוגל, והשינוי מופיע כאן תוך דקה.</div>
+</aside>
+
+<div class="badge"><span>פרויקט תצוגה של</span><b>TRIGON</b></div>
+<div class="legend"><span><i style="background:var(--ok)"></i>זמינה</span><span><i style="background:var(--res)"></i>שמורה</span><span><i style="background:var(--sold)"></i>נמכרה</span><span>· מחירים לדוגמה</span></div>
+
+<section id="plan" aria-label="תוכנית קומה">
+  <div class="pl-top">
+    <button class="pl-back" id="plBack" aria-label="חזרה לבניין">→ בניין</button>
+    <div style="text-align:center"><h2 id="plT"></h2><p id="plS">רחוב למטה · צפון מימין</p></div>
+    <div class="pl-flr"><button id="plUp" aria-label="קומה למעלה">↑</button><button id="plDn" aria-label="קומה למטה">↓</button></div>
+  </div>
+  <div class="pl-body">
+    <div class="pl-svgwrap"><div class="vtog"><button id="vw3" class="on">תלת־ממד</button><button id="vw2">תוכנית</button></div><div class="p3d" id="p3d"><div class="p3in" id="p3in"><img src="src/cut_real_v7.jpg" alt="קומה טיפוסית בתלת־ממד"><svg id="p3svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div><div class="p3note" id="p3note">הדמיה · קומה טיפוסית</div></div><svg id="psvg" xmlns="http://www.w3.org/2000/svg"></svg><button id="plAll" class="pl-back" style="position:absolute;bottom:12px;left:12px;font-size:13px">כל הקומה</button></div>
+    <div class="card" id="card"></div>
+  </div>
+</section>
+<div id="toast"></div>
+<video id="drone" muted playsinline preload="auto" poster="frame1.jpg" src="src/drone_rev.mp4"></video><button id="skipD">דלג ←</button>
+<div id="intro"><b>TRIGON</b><span>SEE BEYOND</span></div>
+
+<script>
+const DATA=__DATA__;
+window.CFG=window.CFG||{sheetCsv:'https://docs.google.com/spreadsheets/d/1rlmq3sgpDIhLcIgPTKzEZu2wnI6oo-QJppef_SBWjhg/gviz/tq?tqx=out:csv',sheetEdit:'https://docs.google.com/spreadsheets/d/1rlmq3sgpDIhLcIgPTKzEZu2wnI6oo-QJppef_SBWjhg/edit',refreshSec:60,leadForm:{url:'https://docs.google.com/forms/d/e/1FAIpQLSeGHw45y0aOaI2OTARe_tbvgjYz7_UVYcHkPuA4adkuJNDciA/formResponse',project:'entry.537507744',name:'entry.1950100689',phone:'entry.473907829',apt:'entry.1896030959',details:'entry.1508563015'}};
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+const Z=DATA.zones, U=DATA.units;
+const FLOORS=[0,1,2,3,4,5,6,7,8];
+const FNAME=f=>f===0?'קומת קרקע':f===8?'פנטהאוז · קומה 8':'קומה '+f;
+const FILTERS=[
+ {k:'all',l:'הכל',t:u=>true},
+ {k:'garden',l:'דירות גן',t:u=>u.type==='garden'},
+ {k:'3',l:'3 חד׳',t:u=>!u.type&&u.rooms===3},
+ {k:'4',l:'4 חד׳',t:u=>!u.type&&u.rooms===4},
+ {k:'5',l:'5 חד׳',t:u=>!u.type&&u.rooms===5},
+ {k:'ph',l:'פנטהאוז',t:u=>u.type==='penthouse'}];
+let filt=FILTERS[0], sel=null, ready=false, CTA=null;
+const money=n=>'₪'+(n>=1e6?(n/1e6).toFixed(2).replace(/\.?0+$/,'')+'M':n.toLocaleString('he-IL'));
+const moneyFull=n=>'₪'+n.toLocaleString('he-IL');
+const RT=u=>u.type==='garden'?`דירת גן ${u.rooms} חד׳`:u.type==='penthouse'?`פנטהאוז ${u.rooms} חד׳`:`${u.rooms} חדרים`;
+const ST={available:'זמינה',reserved:'שמורה',sold:'נמכרה'};
+
+/* ---- viewport: desktop shows the street, phone frames the building ---- */
+const svg=$('#scene');
+let VB=[0,0,1376,768];
+function fit(){
+  const w=innerWidth,h=innerHeight, portrait=h>w*1.05;
+  if(portrait){ // frame the building (x 380..970), image bottom just above the chips
+    const bx=388,bw=572, barH=150, s=w/bw;
+    const vw=w/s, vh=h/s, imgBottom=(h-barH)/s;   // where y=768 should land
+    VB=[bx+bw/2-vw/2, 768-imgBottom, vw, vh];
+    const topPx=(0-VB[1])*s; // screen y of image top
+    $('#stage').style.background=`linear-gradient(#bcd0e3 0,#cdd9e6 ${Math.max(0,topPx)}px,#0b0c10 ${Math.max(0,topPx)}px)`;
+    $('#stage').style.background=`linear-gradient(#b9cbde 0, #cbd8e6 ${Math.max(0,topPx)}px, #0b0c10 ${Math.max(0,topPx)+1}px)`;
+    $('#fade').style.height=(barH+60)+'px';$('#tf').style.display='';
+  } else {
+    $('#stage').style.background='#0b0c10';$('#fade').style.height='0';$('#tf').style.display='none';
+    const ar=w/h; let vw=1376,vh=768;
+    if(ar>1376/768){vh=1376/ar} else {vw=768*ar}
+    const cx=Math.min(Math.max(688,vw/2),1376-vw/2);
+    VB=[cx-vw/2,(768-vh)/2,vw,vh];
+  }
+  svg.setAttribute('viewBox',VB.join(' '));
+  svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+  placeTags();
+}
+function toScreen(x,y){const s=Math.min(innerWidth/VB[2],innerHeight/VB[3]);const ox=(innerWidth-VB[2]*s)/2,oy=(innerHeight-VB[3]*s)/2;return[(x-VB[0])*s+ox,(y-VB[1])*s+oy]}
+
+/* ---- floors ---- */
+const polys={},glows={},tags={};
+FLOORS.forEach(f=>{
+  const pts=Z[f].map(p=>p.join(',')).join(' ');
+  const g=document.createElementNS(NS,'polygon');g.setAttribute('points',pts);g.setAttribute('fill','#F6DFA0');g.setAttribute('opacity','0');
+  $('#glow').appendChild(g);glows[f]=g;
+  const p=document.createElementNS(NS,'polygon');p.setAttribute('points',pts);p.setAttribute('class','fl');p.dataset.f=f;
+  $('#floors').appendChild(p);polys[f]=p;
+  const t=document.createElement('div');t.className='tag';$('#tags').appendChild(t);tags[f]=t;
+  p.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hover(f,e)});
+  p.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')moveTip(e)});
+  p.addEventListener('pointerleave',()=>unhover(f));
+  p.addEventListener('click',e=>{e.stopPropagation();floorClick(f)});
+  t.addEventListener('click',e=>{e.stopPropagation();floorClick(f)});
+});
+// forgiving taps: a tap near the building opens the nearest floor (the penthouse band is thin on a phone)
+function nearestFloor(cx,cy){const sv=$('#scene'),pt=sv.createSVGPoint();pt.x=cx;pt.y=cy;const q=pt.matrixTransform(sv.getScreenCTM().inverse());
+  let best=null,bd=1e9;
+  FLOORS.forEach(f=>{const z=Z[f];let inside=false;
+    for(let i=0,j=z.length-1;i<z.length;j=i++){const[xi,yi]=z[i],[xj,yj]=z[j];if(((yi>q.y)!==(yj>q.y))&&(q.x<(xj-xi)*(q.y-yi)/(yj-yi)+xi))inside=!inside}
+    let d=inside?0:1e9;
+    if(!inside)for(let i=0,j=z.length-1;i<z.length;j=i++){const[x1,y1]=z[j],[x2,y2]=z[i],dx=x2-x1,dy=y2-y1,L=dx*dx+dy*dy||1;let t=((q.x-x1)*dx+(q.y-y1)*dy)/L;t=Math.max(0,Math.min(1,t));d=Math.min(d,Math.hypot(q.x-(x1+t*dx),q.y-(y1+t*dy)))}
+    if(d<bd){bd=d;best=f}});
+  const k=sv.getScreenCTM().a||1;return bd*k<70?best:null}
+$('#scene').addEventListener('click',e=>{if(e.target.classList&&e.target.classList.contains('fl'))return;const f=nearestFloor(e.clientX,e.clientY);if(f!=null)floorClick(f)});
+function tagAnchor(f){ if(f===8) return [690,92];
+  const z=Z[f], r=z.filter(p=>p[0]===945), c=z.filter(p=>p[0]===788);
+  const yr=(r[0][1]+r[1][1])/2, yc=(c[0][1]+c[1][1])/2, x=866;
+  return [x, yc+(yr-yc)*(x-788)/(945-788)];
+}
+function placeTags(){FLOORS.forEach(f=>{const[a,b]=tagAnchor(f);const[x,y]=toScreen(a,b);tags[f].style.left=x+'px';tags[f].style.top=y+'px'})}
+
+function stats(f){const all=U.filter(u=>u.floor===f), m=all.filter(filt.t), av=m.filter(u=>u.status==='available');
+  return{all,m,av,from:av.length?Math.min(...av.map(u=>u.price)):null}}
+function paint(){
+  let total=0;
+  FLOORS.forEach(f=>{const s=stats(f);total+=s.av.length;const p=polys[f];
+    p.classList.toggle('match',ready&&s.av.length>0);p.classList.toggle('none',ready&&s.av.length===0);
+    tags[f].classList.toggle('none',s.av.length===0);
+    tags[f].innerHTML=s.av.length?`${f===0?'ק':f===8?'PH':f} · <b>${s.av.length}</b> ${s.av.length===1?'זמינה':'זמינות'} · ${money(s.from)}`:'';
+  });
+  document.querySelectorAll('.chip').forEach(c=>{const F=FILTERS.find(x=>x.k===c.dataset.k);const n=U.filter(u=>u.status==='available'&&F.t(u)).length;c.querySelector('small').textContent=n?n+(n===1?' זמינה':' זמינות'):'אזל';c.classList.toggle('act',F===filt)});
+  const fa=U.filter(u=>u.status==='available').length; countTo(fa);
+  const pool=U.filter(u=>u.status==='available'&&filt.t(u));const tgt=sel!==null?(U.find(u=>u.floor===sel&&u.status==='available'&&filt.t(u))||U.find(u=>u.floor===sel)):(pool.find(u=>u.floor===4)||pool[0]);
+  CTA=tgt?tgt.id:null;
+  $('#hint').innerHTML=!tgt?'אין דירות זמינות בסינון הזה':sel!==null?`לקומה ${sel===0?'הקרקע':sel===8?'הפנטהאוז':sel} ←<small>חתך הדירות, החדרים והנוף</small>`:filt.k==='all'?`בחירת דירה ←<small>${pool.length} דירות זמינות · או נגעו בקומה בתמונה</small>`:`${filt.k==='ph'?'לפנטהאוז':filt.k==='garden'?'לדירות הגן':'לדירות '+filt.l} ←<small>${pool.length} ${pool.length===1?'זמינה':'זמינות'}</small>`;
+  if(sel!==null)fillPanel(sel);
+}
+let shown=0,ct;function countTo(n){cancelAnimationFrame(ct);const s=shown,t0=performance.now();const st=t=>{const k=Math.min(1,(t-t0)/900);shown=Math.round(s+(n-s)*(1-Math.pow(1-k,3)));$('#avail').textContent=shown;if(k<1)ct=requestAnimationFrame(st)};ct=requestAnimationFrame(st)}
+
+/* chips */
+$('#hint').addEventListener('click',()=>{if(CTA)location.href='v2/#'+CTA});
+FILTERS.forEach(F=>{const b=document.createElement('button');b.className='chip';b.dataset.k=F.k;b.innerHTML=`${F.l}<small></small>`;b.onclick=()=>{filt=F;paint();flash()};$('#chips').appendChild(b)});
+function flash(){FLOORS.forEach((f,i)=>{const s=stats(f);if(!s.av.length)return;const g=glows[f];g.style.transition='none';g.setAttribute('opacity','.0');setTimeout(()=>{g.style.transition='opacity .25s';g.setAttribute('opacity','.55');setTimeout(()=>{g.style.transition='opacity .9s';g.setAttribute('opacity','0')},260)},i*55)})}
+
+/* tooltip */
+function hover(f,e){if(!ready)return;polys[f].classList.add('hot');const s=stats(f);
+  $('#tip h4').textContent=FNAME(f);
+  $('#tip p').textContent=s.m.length?`${s.av.length} ${s.av.length===1?'זמינה':'זמינות'} מתוך ${s.m.length} ${filt.k==='all'?'דירות':filt.l}`:`אין ${filt.l} בקומה הזו`;
+  $('#tip .pr').textContent=s.from?'החל מ-'+moneyFull(s.from):'';
+  $('#tip').classList.add('show');moveTip(e)}
+function moveTip(e){const t=$('#tip');let x=e.clientX+18,y=e.clientY-20;if(x+200>innerWidth)x=e.clientX-210;t.style.left=x+'px';t.style.top=y+'px'}
+function unhover(f){polys[f].classList.remove('hot');$('#tip').classList.remove('show')}
+
+/* panel */
+function D1(f){const U=DATA.units?DATA.units.filter(u=>u.floor===f):[];return U.length===1?U[0].id:'f'+f}
+function floorClick(f){if(!ready)return;location.href='v2/#'+(D1(f));return;
+  if(hasPlan(f)&&DATA.real){sel=f;FLOORS.forEach(x=>polys[x].classList.toggle('sel',x===f));$('#tip').classList.remove('show');
+    setTimeout(()=>{pmode='3d';openPlan(f,null);FLOORS.forEach(x=>polys[x].classList.remove('sel'))},260)}
+  else openFloor(f)}
+function openFloor(f){if(!ready)return;sel=f;FLOORS.forEach(x=>polys[x].classList.toggle('sel',x===f));document.body.classList.add('dimmed');fillPanel(f);$('#panel').classList.add('open');$('#tip').classList.remove('show');
+  if(innerWidth<=820)$('#bar').style.opacity=0}
+function fillPanel(f){const s=stats(f);$('#pt').textContent=FNAME(f);
+  $('#ps').textContent=`${s.all.filter(u=>u.status==='available').length} זמינות מתוך ${s.all.length} דירות`;
+  $('#up').disabled=f===8;$('#down').disabled=f===0;
+  $('#list').innerHTML=s.all.map(u=>`<div class="apt ${u.status} ${filt.k!=='all'&&filt.t(u)?'m':''}">
+    <h3>דירה ${u.id}<span class="pill ${u.status}">${ST[u.status]}</span></h3>
+    <div class="price">${u.status==='sold'?'—':moneyFull(u.price)}</div>
+    <div class="meta">${RT(u)} · ${u.sqm} מ"ר${u.extra?' · '+u.extra:''}</div>
+    <button class="go" type="button" data-id="${u.id}">${hasPlan(u.floor)?'לתוכנית ולכרטיס הדירה ←':'לכרטיס הדירה ←'}</button></div>`).join('');
+  $('#list').querySelectorAll('.go').forEach(b=>b.onclick=()=>openPlan(f,b.dataset.id));
+}
+function closeP(){sel=null;$('#panel').classList.remove('open');document.body.classList.remove('dimmed');FLOORS.forEach(x=>polys[x].classList.remove('sel'));$('#bar').style.opacity=1}
+$('#close').onclick=closeP;
+$('#up').onclick=()=>sel<8&&openFloor(sel+1);$('#down').onclick=()=>sel>0&&openFloor(sel-1);
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#plan').classList.contains('open'))$('#plan').classList.remove('open');else closeP()}if(sel!==null&&e.key==='ArrowUp')$('#up').click();if(sel!==null&&e.key==='ArrowDown')$('#down').click()});
+let ty0=null;$('#panel').addEventListener('touchstart',e=>ty0=e.touches[0].clientY,{passive:true});
+$('#panel').addEventListener('touchend',e=>{if(ty0!==null&&e.changedTouches[0].clientY-ty0>90&&$('#list').scrollTop<=0)closeP();ty0=null});
+function toast(h){const t=$('#toast');t.innerHTML=h;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200)}
+
+
+/* ===== screen 3 ===== */
+let curVB=null,vbAnim;
+function fullVB(){const m=innerWidth<=820?20:0;return[P.facade.x-30-m*0, P.facade.y-80, P.facade.w+60, P.facade.h+(innerWidth<=820?150:220)]}
+function zoomTo(id){if(!hasPlan(pf))return;let t;if(id){const[x,y,w,h]=P.units[id.slice(-1)].bbox;const pad=innerWidth<=820?50:130;t=[x-pad,y-pad-10,w+pad*2,h+pad*2+20]}else t=fullVB();
+  const sv=$('#psvg');const from=curVB||t;cancelAnimationFrame(vbAnim);const t0=performance.now();
+  const st=n=>{const k=Math.min(1,(n-t0)/650),e=1-Math.pow(1-k,3);curVB=from.map((v,i)=>v+(t[i]-v)*e);sv.setAttribute('viewBox',curVB.join(' '));if(k<1)vbAnim=requestAnimationFrame(st)};vbAnim=requestAnimationFrame(st)}
+
+let P=DATA.plan; let pf=null, pu=null; let CUT='src/cut_real_v7.jpg',CW=1264,CH=848;
+function FK(f){return f>=1&&f<=6?'typ':String(f)}
+function useFloor(f){const F=DATA.F&&DATA.F[FK(f)];if(!F)return;P=F.plan;DATA.real=F.real;DATA.routes=F.routes;CUT=F.img;CW=F.w;CH=F.h;const im=document.querySelector('#p3in img');if(im&&!im.src.endsWith(CUT))im.src=CUT;const nt=document.querySelector('#p3note');if(nt)nt.textContent='הדמיה · '+(f>=1&&f<=6?'קומה טיפוסית':f===0?'קומת קרקע':f===8?'פנטהאוז וגג':'קומה 7')}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hasPlan(f){return !!(DATA.F&&DATA.F[FK(f)])}
+function openPlan(f,id){pf=f;useFloor(f);closeP();$('#plan').classList.toggle('noplan',!hasPlan(f));
+  if(hasPlan(f)){drawPlan()}else{curVB=null;const sv=$('#psvg');sv.setAttribute('viewBox','0 0 600 300');sv.innerHTML=`<text x="300" y="140" class="rmt" style="font-size:20px;fill:#1b1c20;font-weight:700">תוכנית ${esc(FNAME(f))}</text><text x="300" y="170" class="rmt" style="font-size:15px">נוספת בשלב התלת־ממד</text>`;
+    $('#plT').textContent=FNAME(f);$('#plUp').disabled=true;$('#plDn').disabled=true;setMode('2d')}
+  if(!id){const only=U.filter(u=>u.floor===f);if(only.length===1)id=only[0].id}
+  $('#plan').classList.add('open');selectUnit(id||null)}
+function drawPlan(){const f=pf;$('#plT').textContent=FNAME(f)+' · '+U.filter(u=>u.floor===f&&u.status==='available').length+' זמינות';
+  $('#plUp').disabled=f>=6;$('#plDn').disabled=f<=1;
+  const sv=$('#psvg');if(!curVB){curVB=fullVB();sv.setAttribute('viewBox',curVB.join(' '))}
+  const FILL={closet:'#EDE7DC',corr:'#F8F6F2',living:'#F4EEE4',bed:'#EEF1F4',kitchen:'#F1ECE3',wet:'#E3ECF1',hall:'#F8F6F2',mamad:'#E9E8E4',lobby:'#EDE6D6',core:'#D6D2CA',lift:'#3a3d44',stair:'#E2DED6'};
+  let h='';
+  const fy=P.facade.y+P.facade.h, S=P.S;
+  h+=`<rect x="0" y="${fy+86}" width="${P.vw}" height="60" fill="#E4E1DA"/><text x="${P.vw/2}" y="${fy+122}" class="rmt" style="font-size:15px;fill:#8a8c92">רחוב · חזית מערבית</text>`;
+  h+=`<g transform="translate(${P.vw-50},50)"><circle r="22" fill="#fff" stroke="#0002"/><path d="M-12,0 L12,0 M12,0 L5,-6 M12,0 L5,6" stroke="#1b1c20" stroke-width="2.4" fill="none"/><text x="0" y="40" class="rma" style="font-size:12px">צפון</text></g>`;
+  // balconies
+  Object.values(P.units).forEach(u=>u.balc.forEach(p=>h+=`<path d="${p}" fill="#F7F4EE" stroke="#9c978d" stroke-width="2"/>`));
+  // rooms
+  const room=(r,lab)=>{const[x,y,w,hh]=r.rect;let t=`<rect class="rm" x="${x}" y="${y}" width="${w}" height="${hh}" fill="${FILL[r.k]}"${(r.k==='living'||r.k==='kitchen'||r.grp)?` style="stroke:${FILL[r.k]}"`:''}/>`;
+    const nm=r.n||'',ar=r.a?`${r.a} מ"ר${r.net?' נטו':''}`:'';
+    if(lab&&nm&&w>52&&hh>40){t+=`<text class="rmt" x="${x+w/2}" y="${y+hh/2-1}">${esc(nm)}</text>`+(ar?`<text class="rma" x="${x+w/2}" y="${y+hh/2+13}">${ar}</text>`:'')}
+    else if(lab&&nm&&w>=40&&hh>70){const p=nm.split(' ');t+=`<text class="rma" style="font-size:9.5px" x="${x+w/2}" y="${y+hh/2-6}">${esc(p[0])}</text><text class="rma" style="font-size:9.5px" x="${x+w/2}" y="${y+hh/2+5}">${esc(p.slice(1).join(' '))}</text><text class="rma" style="font-size:9.5px" x="${x+w/2}" y="${y+hh/2+16}">${ar}</text>`}
+    return t};
+  Object.values(P.units).forEach(u=>u.rooms.forEach(r=>h+=room(r,true)));
+  P.core.forEach(r=>{h+=room(r,r.k!=='lift');const[x,y,w,hh]=r.rect;
+    if(r.k==='lift')h+=`<path d="M${x+6},${y+6} L${x+w-6},${y+hh-6} M${x+w-6},${y+6} L${x+6},${y+hh-6}" stroke="#ffffff88" stroke-width="2"/>`;
+    if(r.k==='stair'){for(let i=1;i<14;i++){const yy=y+hh*0.18+i*(hh*0.7/14);h+=`<line x1="${x+4}" y1="${yy}" x2="${x+w-4}" y2="${yy}" stroke="#b9b3a8" stroke-width="1.2"/>`}h+=`<line x1="${x+w/2}" y1="${y+hh*0.18}" x2="${x+w/2}" y2="${y+hh*0.88}" stroke="#b9b3a8" stroke-width="1.5"/>`}});
+  // walls: party walls between units (thick), outer wall
+  Object.values(P.units).forEach(u=>h+=`<polygon points="${u.outline.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#2a2b30" stroke-width="5"/>`);
+  P.void.forEach(v=>h+=`<rect x="${v[0]}" y="${v[1]}" width="${v[2]}" height="${v[3]}" fill="#F3F1EC"/>`);
+  h+=`<polygon points="${P.foot.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#1b1c20" stroke-width="9"/>`;
+  // doors: gap + swing arc; apartment entries in gold
+  P.doors.forEach(dd=>{const g=0.9*S,r=g;if(dd.o==='v'){h+=`<rect x="${dd.x-4}" y="${dd.y-g/2}" width="8" height="${g}" fill="${dd.entry?'#E9C46A':'#fff'}"/><path d="M${dd.x},${dd.y-g/2} a${r},${r} 0 0 1 ${dd.x<P.facade.x+P.facade.w*0.5?-r:r},${r}" fill="none" stroke="#8a8c92" stroke-width="1"/>`}
+    else{h+=`<rect x="${dd.x-g/2}" y="${dd.y-4}" width="${g}" height="8" fill="${dd.entry?'#E9C46A':'#fff'}"/>`}});
+  // units (click targets + status badges)
+  Object.entries(P.units).forEach(([L,u])=>{const un=U.find(x=>x.floor===f&&x.id.slice(-1)===L),id=un?un.id:f+L;
+    h+=`<polygon class="un ${un.status}" data-id="${id}" points="${u.outline.map(p=>p.join(',')).join(' ')}" style="stroke-width:0"/>`;
+    const lr=u.rooms.find(r=>r.k==='living').rect;const cx=lr[0]+lr[2]/2, cy=lr[1]+lr[3]/2+(L==='D'?0:0);
+    h+=`<g transform="translate(${cx},${cy+(lr[3]>200?52:40)})"><rect x="-44" y="-26" width="88" height="46" rx="12" fill="#fffffff0" stroke="#0001"/><text class="ulab" y="0">${esc(id)}</text><text class="ust" y="15" fill="${un.status==='available'?'#1f7a47':un.status==='reserved'?'#8a5a0f':'#8a8c92'}">${ST[un.status]}</text></g>`});
+  sv.innerHTML=h;
+  sv.querySelectorAll('.un').forEach(e=>{e.onclick=()=>selectUnit(e.dataset.id)});
+  draw3d();
+}
+let pmode='3d';
+function draw3d(){const f=pf,R=DATA.real,box=$('#p3d');if(!R){pmode='2d'}
+  box.querySelectorAll('.p3lab').forEach(e=>e.remove());zoom3(null);let h='';
+  if(R)Object.keys(P.units).forEach(L=>{const un=U.find(x=>x.floor===f&&x.id.slice(-1)===L);if(!un)return;const id=un.id;
+    h+=`<polygon class="un ${un.status}" data-id="${id}" points="${R[L].map(p=>p.join(',')).join(' ')}"/>`;
+    const [lx,ly]=R[L+'_lab'];const d=document.createElement('div');d.className='p3lab';d.style.left=lx+'%';d.style.top=ly+'%';
+    d.innerHTML=`<b>${esc(id)}</b><span style="color:${un.status==='available'?'#1f7a47':un.status==='reserved'?'#8a5a0f':'#8a8c92'}">${ST[un.status]}</span>`;$('#p3in').appendChild(d)});
+  $('#p3svg').innerHTML=h;$('#p3svg').querySelectorAll('.un').forEach(e=>{e.onclick=()=>selectUnit(e.dataset.id)});
+  setMode(pmode)}
+function setMode(m){pmode=m;const has=hasPlan(pf)&&DATA.real;$('#p3d').style.display=(m==='3d'&&has)?'':'none';$('#psvg').style.display=(m==='3d'&&has)?'none':'';
+  $('#plAll').style.display=(m==='3d'&&has)?'none':'';$('#vw3').classList.toggle('on',m==='3d');$('#vw2').classList.toggle('on',m!=='3d');$('.vtog').style.display=has?'':'none'}
+function zoom3(id){const el=$('#p3in');if(!el)return;el.classList.toggle('z',!!id);if(!id||!DATA.real){el.style.transform='';return}
+  const pts=DATA.real[id.slice(-1)];const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const k=Math.min(2.4,0.86*Math.min(100/(x1-x0),100/(y1-y0)));const cx=(x0+x1)/2,cy=(y0+y1)/2;
+  const tx=Math.max(Math.min(50-cx*k,0),100-100*k),ty=Math.max(Math.min(50-cy*k,0),100-100*k);
+  el.style.transform=`translate(${tx}%,${ty}%) scale(${k})`}
+$('#vw3').onclick=()=>setMode('3d');$('#vw2').onclick=()=>{setMode('2d');if(pu)zoomTo(pu)};
+function selectUnit(id){pu=id;zoomTo(id);const _z=$('#p3in');if(_z){_z.dataset.z='0';zoom3(null)}$('#psvg').querySelectorAll('.un').forEach(e=>e.classList.toggle('sel',e.dataset.id===id));$('#p3svg').querySelectorAll('.un').forEach(e=>e.classList.toggle('sel',e.dataset.id===id));
+  const c=$('#card');if(!id){c.innerHTML=`<div class="empty"><b>${FNAME(pf)}</b><br>לחצו על דירה בהדמיה או בתוכנית כדי לראות את הנתונים, המחיר והנוף.</div>`+legendHtml();c.classList.add('min');return}
+  c.classList.remove('min');if(innerWidth<=820&&DATA.real&&DATA.real[id.slice(-1)]){setTimeout(()=>zoom3(id),60)}const u=U.find(x=>x.id===id),L=id.slice(-1),pu_=hasPlan(u.floor)?P.units[L]:{air:u.floor===8?'מערב, צפון, דרום, מזרח':u.floor===0?'מערב, גינה':'מערב',balcArea:0,rooms:[]};
+  c.innerHTML=`<h3>דירה ${esc(u.id)} <span class="pl-pill ${u.status}">${ST[u.status]}</span></h3>
+   <div class="sub">${RT(u)} · ${FNAME(u.floor)} · כיווני אוויר: ${esc(pu_.air)}</div>
+   <div class="cprice">${u.status==='sold'?'נמכרה':moneyFull(u.price)}</div>
+   <button class="enter" id="tourB" style="background-image:url(${(i=>i[Math.min(i.length-1,Math.max(0,Math.round((u.floor-1)/5*2)))])(tourSet(u).find(r=>r.imgs).imgs)})"><span class="et">כניסה לדירה ←</span><span class="es">${tourSet(u).map(r=>r.n).join(' · ')}</span></button>
+   <div class="cta2"><button class="cbtn sec" id="leadB" ${u.status==='sold'?'disabled':''}>מעוניין/ת</button><button class="cbtn" id="shareB" style="background:#25D366;color:#fff">שליחה בוואטסאפ</button></div>
+   <div class="kpis"><div class="kpi"><b>${u.sqm}</b><span>מ"ר דירה</span></div><div class="kpi"><b>${u.floor>=1&&u.floor<=6&&pu_.balcArea?pu_.balcArea.toFixed(0):esc((u.extra.match(/\d+/)||["—"])[0])}</b><span>${u.type==="garden"?"מ\"ר גינה":u.type==="penthouse"?"מ\"ר גג":"מ\"ר מרפסות"}</span></div><div class="kpi"><b>${u.rooms}</b><span>חדרים</span></div></div>
+   ${u.floor>=1&&u.floor<=6&&VIEWS[L]?winHtml(u,L):''}
+   <form id="lead"><input id="ln" placeholder="שם" autocomplete="name" required><input id="lp" placeholder="טלפון" inputmode="tel" autocomplete="tel" required><button class="cbtn pri" type="submit">שליחה לצוות המכירות</button></form>
+   <div class="rooms">${pu_.rooms.filter(r=>r.k!=='hall'&&r.a).map(r=>`<span>${esc(r.n)}</span><span>${r.a} מ"ר</span>`).join('')}</div>
+   <div class="note">פרויקט תצוגה של TRIGON · תוכנית, שטחים ומחירים לדוגמה. השטחים מחושבים מהתוכנית.</div>`;
+  $('#tourB').onclick=()=>{if(u.id==='PH'){openReel(u)}else enterApt(u)};
+  if(!SEEN.includes(u.id))SEEN.push(u.id);try{history.replaceState(null,'','#apt='+u.id)}catch(e){}
+  $('#shareB').onclick=()=>shareApt(u);if($('#wr'))initWin(u,L);document.querySelectorAll('.gal button').forEach(b=>b.onclick=()=>openGal(u,L,+b.dataset.g));
+  $('#leadB').onclick=()=>{$('#lead').classList.add('open');$('#leadB').style.display='none';$('#ln').focus()};
+  $('#lead').onsubmit=e=>{e.preventDefault();sendLead(u);$('#lead').reset();$('#lead').classList.remove('open');$('#leadB').style.display='';toast(`תודה! הפרטים נשלחו<br><small style="color:var(--mut)">דירה ${esc(u.id)} · צוות המכירות יחזור אליך</small>`)};
+}
+const VIEWS={A:['A_f1','A_f4','A_f6'],B:['B_f1','B_f4','B_f6'],C:['C_f1','C_f4','C_f6'],D:['D_f2','D_f4','D_f8']};
+const SUN={C:'<b>שמש אחר הצהריים ושקיעה</b> בסלון · כ-3.5 שעות ביום בחורף, כ-6.5 בקיץ',B:'<b>שמש בוקר</b> בסלון · כ-3.5 שעות ביום בחורף, כ-6.5 בקיץ',D:'<b>שמש אחר הצהריים ושקיעה + אור צפוני רך</b> · כ-3.5 שעות בחורף, כ-8 בקיץ',A:'<b>אור צפוני רך בלי סנוור</b> כל היום · שמש ישירה רק בבוקר ובערב בקיץ'};
+function winHtml(u,L){const v=VIEWS[L];return `<div class="wbox"><h4>החלון שלך <small>גררו בין הקומות</small></h4>
+  <div class="win" id="win">${v.map((n,i)=>`<img src="src/views/${n}.jpg?v=2" alt="הנוף מהסלון" data-i="${i}" style="opacity:${i?0:1}" loading="lazy">`).join('')}<span class="wtag">הנוף מהסלון</span><span class="wfl" id="wfl"></span></div>
+  <input type="range" id="wr" min="1" max="6" step="0.05" value="${u.floor}" aria-label="קומה"><div class="wticks">${[1,2,3,4,5,6].map(n=>`<span>${n}</span>`).join('')}</div>
+  <div class="wsun">☀ ${SUN[L]}</div>
+  <div class="gal">${GAL[L].map((g,i)=>`<button data-g="${i}"><img src="src/int/${g[0]}_t.jpg" alt="${g[1]}" loading="lazy"><span>${g[1]}</span></button>`).join('')}</div>
+  <div class="note">הדמיה לדוגמה. בפרויקט של היזם הנוף מצולם ברחפן מהמגרש בגובה כל קומה, ושעות השמש מחושבות מכיוון החלונות.</div></div>`}
+const GAL={A:[['A_f4','סלון'],['A_bed','חדר הורים'],['A_balc','מרפסת']],B:[['B_f4','סלון'],['B_bed','חדר הורים'],['B_balc','מרפסת']],C:[['C_f4','סלון'],['C_bed','חדר הורים'],['C_balc','מרפסת']],D:[['D_f4','סלון'],['D_bed','חדר הורים'],['D_balc','מרפסת']]};
+function galSrc(n){return /_f\d$/.test(n)?`src/views/${n}.jpg`:`src/int/${n}.jpg`}
+function openGal(u,L,i){const g=GAL[L];const ov=document.createElement('div');ov.className='wfull';
+  const draw=()=>{ov.innerHTML=`<button class="wx">סגירה ✕</button><div class="wcap">דירה ${esc(u.id)} · ${g[i][1]}</div><img class="gimg" src="${galSrc(g[i][0])}" alt="${g[i][1]}"><div class="gnav">${g.map((x,k)=>`<button data-k="${k}" class="${k===i?'on':''}">${x[1]}</button>`).join('')}</div><div class="wcap" style="font-size:12px;opacity:.7">הדמיה לדוגמה · לפי התוכנית</div>`;
+    ov.querySelector('.wx').onclick=()=>ov.remove();ov.querySelectorAll('.gnav button').forEach(b=>b.onclick=()=>{i=+b.dataset.k;draw()})};
+  draw();document.body.appendChild(ov)}
+function initWin(u,L){const r=$('#wr'),imgs=[...document.querySelectorAll('#win img')];
+  const upd=()=>{const f=+r.value,t=(f-1)/5,p=t*2;imgs.forEach((im,i)=>{const w=Math.max(0,1-Math.abs(p-i));im.style.opacity=i===0?1:w});
+    // stack: base always visible, upper layers fade in
+    imgs[1].style.opacity=Math.min(1,Math.max(0,p));imgs[2].style.opacity=Math.min(1,Math.max(0,p-1));
+    $('#wfl').textContent='קומה '+Math.round(f)+(Math.round(f)===u.floor?' · הדירה הזו':'')};
+  r.oninput=upd;upd();
+  $('#win').onclick=()=>{const box=$('#win').parentElement;if(document.querySelector('.wfull')){closeW();return}
+    const ov=document.createElement('div');ov.className='wfull';ov.innerHTML=`<button class="wx">סגירה ✕</button><div class="wcap">דירה ${esc(u.id)} · הנוף מהסלון לפי קומה</div>`;
+    const ph=document.createElement('div');ph.id='wph';box.insertBefore(ph,$('#win'));ov.appendChild($('#win'));ov.appendChild(r);document.body.appendChild(ov);
+    ov.querySelector('.wx').onclick=closeW};
+  function closeW(){const ov=document.querySelector('.wfull'),ph=$('#wph');if(!ov||!ph)return;ph.replaceWith($('#win'));$('#win').after(r);ov.remove()}}
+function thumb3(id){const pts=DATA.real[id.slice(-1)];const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const w=(x1-x0)*1.08,h=(y1-y0)*1.08,ar=(16/9)/(1264/848);let bw=100/w,bh=100/h;const k=Math.max(bw,bh*ar);
+  const cx=(x0+x1)/2,cy=(y0+y1)/2;const sx=k*100,sy=k*100/ar;
+  const px=(cx/100*sx-50)/(sx-100)*100,py=(cy/100*sy-50)/(sy-100)*100;
+  return `background:url(${CUT}) ${Math.max(0,Math.min(100,px))}% ${Math.max(0,Math.min(100,py))}%/${sx}% ${sy}% no-repeat`}
+const SEEN=[];
+function deepLink(){const m=(location.hash||'').match(/apt=(\w+)/);if(!m)return;location.replace('v2/#'+m[1].toUpperCase());return;const id=m[1].toUpperCase(),u_=U.find(x=>x.id===id);if(!u_)return;const f=u_.floor;openFloor(f);setTimeout(()=>{openPlan(f,id)},500)}
+function shareApt(u){const url=location.origin+location.pathname+'#apt='+u.id;
+  const txt=`דירה ${u.id} · ${RT(u)} · ${u.sqm} מ"ר · ${FNAME(u.floor)}\n${u.status==='sold'?'':moneyFull(u.price)+'\n'}THE WHITE · פרויקט תצוגה של TRIGON\n${url}`;
+  if(navigator.share&&innerWidth<=820){navigator.share({title:'דירה '+u.id+' · THE WHITE',text:txt}).catch(()=>{})}else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')}
+function tourSet(u){const fl=u.floor;let L=u.id.slice(-1);
+  const top=hasPlan(fl)?[{n:'מבט על',cut:L}]:[];
+  if(u.type==='garden')return [...top,{n:'סלון',imgs:['src/int/G_liv.jpg']},{n:'הגינה',imgs:['src/int/G_garden.jpg']}];
+  if(u.type==='penthouse')return [...top,{n:'סלון',imgs:['src/int/ph_living.jpg']},{n:'מטבח',imgs:['src/int/ph_dining.jpg']},{n:'חדר הורים',imgs:['src/int/ph_master.jpg']},{n:'הגג והבריכה',imgs:['src/int/ph_pool.jpg']}];
+  if(fl===7)L={A:'A',B:'B',C:'D'}[L]||'A';
+  return [...top,{n:'סלון',imgs:VIEWS[L].map(v=>'src/views/'+v+'.jpg?v=2'),slider:true},{n:'חדר הורים',imgs:[`src/int/${L}_bed.jpg`]},{n:'מרפסת',imgs:[`src/int/${L}_balc.jpg`]}]}
+function drawCut(st,r,u){const Z=DATA.real[r.cut],RT_=DATA.routes[r.cut];
+  const xs=Z.map(p=>p[0]),ys=Z.map(p=>p[1]),bx0=Math.min(...xs),bx1=Math.max(...xs),by0=Math.min(...ys),by1=Math.max(...ys);
+  const sw=st.clientWidth,sh=st.clientHeight,IW=CW,IH=CH,port=sw<sh;
+  const s_=Math.min(sw*.94/((bx1-bx0)/100*IW),sh*(port?.46:.62)/((by1-by0)/100*IH));
+  const iw=IW*s_,ih=IH*s_,cx=(bx0+bx1)/200*iw,cy=(by0+by1)/200*ih;
+  const pts=RT_.map(p=>p.join(',')).join(' '),d0=RT_[0],d1=RT_[RT_.length-1];
+  const poly=Z.map(p=>p.join(',')).join(' ');
+  st.innerHTML=`<div class="tcin" style="width:${iw}px;height:${ih}px;left:${sw/2-cx}px;top:${sh*(port?.44:.42)-cy}px"><img class="cimg" src="${CUT}" alt="מבט על הדירה">
+   <svg viewBox="0 0 100 100" preserveAspectRatio="none"><defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#E9C46A"/></marker></defs>
+   <path d="M-50,-50H150V150H-50Z M${Z.map(p=>p.join(',')).join(' L')}Z" fill="rgba(10,12,16,.62)" fill-rule="evenodd"/>
+   <polygon points="${poly}" fill="none" stroke="#E9C46A" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+   <polyline class="troute" points="${pts}" fill="none" stroke="#E9C46A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" marker-end="url(#ah)"/></svg>
+   <span class="tpin" style="left:${d0[0]}%;top:${d0[1]}%">כניסה</span><span class="tpin w" style="left:${d1[0]}%;top:${d1[1]}%">ויטרינה ונוף</span></div>`;
+  const pl=st.querySelector('.troute');pl.style.opacity=0;pl.style.transition='opacity .8s ease .3s';requestAnimationFrame(()=>requestAnimationFrame(()=>pl.style.opacity=1));st.querySelectorAll('.tpin').forEach(p=>{const r=p.getBoundingClientRect();if(r.right>innerWidth-6)p.style.transform='translate(-100%,-150%)';if(r.left<6)p.style.transform='translate(0,-150%)'})}
+function openReel(u){const ov=document.createElement('div');ov.className='reel';
+  ov.innerHTML=`<video src="src/ph_reel.mp4" poster="src/ph_reel_poster.jpg" playsinline autoplay muted loop></video>
+   <div class="ttop"><button class="tx" aria-label="סגירה">✕</button><div><b>הפנטהאוז</b><span> · סיור בדירה</span></div><span class="tbadge">הדמיה לדוגמה</span></div>
+   <div class="rbot"><button class="cbtn rwalk">הליכה חופשית בתלת־ממד</button><button class="cbtn sec rlead" ${u.status==='sold'?'disabled':''}>מעוניין/ת בדירה</button></div>`;
+  document.body.appendChild(ov);document.body.style.overflow='hidden';const v=ov.querySelector('video');v.play().catch(()=>{});
+  const close=()=>{v.pause();ov.remove();document.body.style.overflow=''};
+  ov.querySelector('.tx').onclick=close;ov.querySelector('.rwalk').onclick=()=>{location.href='tour_ph/index.html?go'};
+  ov.querySelector('.rlead').onclick=()=>{close();$('#leadB')&&$('#leadB').click()}}
+function enterApt(u){const T=tourSet(u);let ri=0;const ov=document.createElement('div');ov.className='tour';
+  ov.innerHTML=`<div class="tstage" id="tst"></div><div class="ttop"><button class="tx" aria-label="סגירה">✕</button><div><b>דירה ${esc(u.id)}</b><span id="tnm"></span></div><span class="tbadge">הדמיה לדוגמה</span></div>
+   <div class="tbot"><div class="tfl" id="tfl"></div><div class="ttabs">${T.map((r,i)=>`<button data-i="${i}">${r.n}</button>`).join('')}</div>
+   <button class="cbtn sec tlead" ${u.status==='sold'?'disabled':''}>מעוניין/ת בדירה הזו</button></div><div class="thint">גררו לצדדים כדי להסתכל מסביב</div>`;
+  document.body.appendChild(ov);document.body.style.overflow='hidden';
+  const st=ov.querySelector('#tst');let pos=50,drag=null,auto=true;
+  const setPos=()=>st.querySelectorAll('img:not(.cimg)').forEach(im=>im.style.objectPosition=pos+'% 50%');
+  const draw=()=>{const r=T[ri];ov.classList.toggle('iscut',!!r.cut);
+    if(r.cut){drawCut(st,r,u);ov.querySelector('#tnm').textContent=' · '+r.n;ov.querySelectorAll('.ttabs button').forEach((b,i)=>b.classList.toggle('on',i===ri));ov.querySelector('#tfl').innerHTML=`<div class="tcap">מהדלת ישר לחלל הפתוח ולויטרינה${r.ex?' · <small>תכנון לדוגמה מהקומה הטיפוסית</small>':''}</div>`;return}
+    st.innerHTML=r.imgs.map((src,i)=>`<img src="${src}" alt="${r.n}" style="opacity:${i?0:1}">`).join('');setPos();
+    ov.querySelector('#tnm').textContent=' · '+r.n;ov.querySelectorAll('.ttabs button').forEach((b,i)=>b.classList.toggle('on',i===ri));
+    const fl=ov.querySelector('#tfl');
+    if(r.slider){fl.innerHTML=`<label>הנוף מקומה <b id="tfv">${u.floor}</b></label><input type="range" id="twr" min="1" max="6" step="0.05" value="${Math.min(6,u.floor)}">`;
+      const rr=fl.querySelector('#twr'),ims=[...st.querySelectorAll('img')];const up=()=>{const p=(rr.value-1)/5*2;ims[0].style.opacity=1;ims[1].style.opacity=Math.min(1,Math.max(0,p));ims[2].style.opacity=Math.min(1,Math.max(0,p-1));fl.querySelector('#tfv').textContent=Math.round(rr.value)};rr.oninput=up;up()}
+    else fl.innerHTML=''};
+  draw();
+  ov.querySelectorAll('.ttabs button').forEach(b=>b.onclick=()=>{ri=+b.dataset.i;draw()});
+  ov.querySelector('.tx').onclick=()=>{ov.remove();document.body.style.overflow=''};
+  ov.querySelector('.tlead').onclick=()=>{ov.remove();document.body.style.overflow='';$('#leadB')&&$('#leadB').click()};
+  // drag to look around (horizontal pan) + slow auto pan on phones
+  const pt=e=>(e.touches?e.touches[0].clientX:e.clientX);
+  st.addEventListener('pointerdown',e=>{drag={x:pt(e),p:pos};auto=false;ov.querySelector('.thint').style.opacity=0});
+  addEventListener('pointermove',e=>{if(!drag)return;pos=Math.max(0,Math.min(100,drag.p-(pt(e)-drag.x)/st.clientWidth*140));setPos()});
+  addEventListener('pointerup',()=>{drag=null});
+  st.addEventListener('touchstart',e=>{drag={x:pt(e),p:pos};auto=false;ov.querySelector('.thint').style.opacity=0},{passive:true});
+  st.addEventListener('touchmove',e=>{if(!drag)return;pos=Math.max(0,Math.min(100,drag.p-(pt(e)-drag.x)/st.clientWidth*140));setPos()},{passive:true});
+  st.addEventListener('touchend',()=>{drag=null});
+  if(innerWidth<innerHeight){let t0=performance.now();const tick=n=>{if(!document.body.contains(ov)||!auto)return;pos=50+38*Math.sin((n-t0)/2600);setPos();requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+  else ov.querySelector('.thint').style.display='none'}
+function legendHtml(){return `<div class="rooms" style="grid-template-columns:auto 1fr"><span class="pl-pill available">זמינה</span><span>לחיצה פותחת כרטיס דירה</span><span class="pl-pill reserved">שמורה</span><span></span><span class="pl-pill sold">נמכרה</span><span></span></div><div class="note">פרויקט תצוגה של TRIGON · נתונים לדוגמה</div>`}
+function sendLead(u){const F=CFG.leadForm;if(!F)return;const b=new URLSearchParams();b.append(F.project,'THE WHITE (תצוגה)');b.append(F.name,$('#ln').value);b.append(F.phone,$('#lp').value);b.append(F.apt,u.id);b.append(F.details,`${RT(u)} · ${FNAME(u.floor)} · ${moneyFull(u.price)} · צפה בדירות: ${SEEN.join(', ')}`);
+  try{fetch(F.url,{method:'POST',mode:'no-cors',body:b}).catch(()=>{})}catch(e){}}
+$('#plAll').onclick=()=>selectUnit(null);
+$('#proofB').onclick=()=>{const m=document.createElement('div');m.className='pmodal';m.innerHTML=`<div class="pc"><img src="https://mivnestudio.com/img/og.jpg" alt="גורדון 18, חיפה"><div class="pb"><h3>גורדון 18, חיפה · פרויקט אמיתי</h3><p>נכס אמיתי שבנינו מהתוכניות המקוריות: הגעה ושכונה, סרט, סיור בנכס, מודל תלת־ממד, תוכנית מכר ותוכניות. כך נראה פרויקט שלכם אחרי 10 ימים מקבלת התוכניות.</p><div class="row"><a href="https://mivnestudio.com" target="_blank" rel="noopener" style="background:#1b1c20;color:#fff">לצפייה בפרויקט ←</a><button style="background:#F1EEE8;color:#1b1c20">חזרה</button></div></div></div>`;m.onclick=e=>{if(e.target===m||e.target.tagName==='BUTTON')m.remove()};document.body.appendChild(m)};
+$('#plBack').onclick=()=>{$('#plan').classList.remove('open')};
+$('#plUp').onclick=()=>{if(pf<6){pf++;drawPlan();selectUnit(null)}};$('#plDn').onclick=()=>{if(pf>1){pf--;drawPlan();selectUnit(null)}};
+
+/* live data from the sheet (same format as the developer's sheet) */
+async function loadSheet(){if(!CFG.sheetCsv)return;try{const t=await (await fetch(CFG.sheetCsv+'&t='+Date.now(),{cache:'no-store'})).text();
+  const rows=t.trim().split('\n').map(l=>l.match(/("([^"]|"")*"|[^,]*)/g).filter((x,i,a)=>i%2===0).map(x=>x.replace(/^"|"$/g,'').replace(/""/g,'"')));
+  const h=rows.shift();const iA=h.indexOf('דירה'),iP=h.indexOf('מחיר'),iS=h.indexOf('סטטוס');const MAP={'זמינה':'available','שמורה':'reserved','נמכרה':'sold'};
+  rows.forEach(r=>{const u=U.find(x=>x.id===r[iA]);if(!u)return;if(+r[iP])u.price=+r[iP];if(MAP[r[iS]])u.status=MAP[r[iS]]});paint()}catch(e){}}
+
+/* intro: floors wake up bottom to top */
+function wake(t0){
+  FLOORS.forEach((f,i)=>setTimeout(()=>{const g=glows[f];g.style.transition='opacity .35s';g.setAttribute('opacity','.7');polys[f].classList.add('on');
+    setTimeout(()=>{g.style.transition='opacity 1.1s';g.setAttribute('opacity','0')},380)},t0+i*170));
+  setTimeout(()=>{ready=true;document.getElementById('stage').classList.add('tags-on');document.body.classList.add('tags-on');paint();deepLink()},t0+9*170+300);
+}
+function intro(){
+  const v=$('#drone'),sk=$('#skipD');let done=false;
+  const hideSplash=d=>setTimeout(()=>{const i=$('#intro');if(i){i.style.transition='opacity .25s';i.style.opacity=0;setTimeout(()=>i.remove(),300)}},d);
+  const finish=()=>{if(done)return;done=true;if(v){v.style.opacity=0;setTimeout(()=>v.remove(),950)}if(sk)sk.remove();wake(500)};
+  if(!v||location.hash){if(v)v.remove();if(sk)sk.remove();hideSplash(700);wake(1300);return}
+  sk.onclick=finish;v.onended=finish;v.onerror=finish;setTimeout(finish,9000);
+  hideSplash(150);v.playbackRate=1.4;
+  const p=v.play();if(p&&p.catch)p.catch(()=>finish());
+}
+addEventListener('resize',fit);fit();paint();intro();loadSheet();if(CFG.sheetCsv)setInterval(loadSheet,(CFG.refreshSec||60)*1000);
+</script>
+</body>
+</html>

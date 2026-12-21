@@ -245,6 +245,7 @@ body.dimmed .proof{display:none}
   .card.min{max-height:none}
   .pl-top h2{font-size:17px}
 }
+@media (max-width:700px){body.tags-on header .brand p{display:none}}
 </style>
 </head>
 <body>
@@ -647,11 +648,11 @@ function wake(t0){
 }
 function intro(){
   const v=$('#drone'),sk=$('#skipD');let done=false;
-  const hideSplash=d=>setTimeout(()=>{const i=$('#intro');if(i){i.style.opacity=0;setTimeout(()=>i.remove(),1000)}},d);
+  const hideSplash=d=>setTimeout(()=>{const i=$('#intro');if(i){i.style.transition='opacity .25s';i.style.opacity=0;setTimeout(()=>i.remove(),300)}},d);
   const finish=()=>{if(done)return;done=true;if(v){v.style.opacity=0;setTimeout(()=>v.remove(),950)}if(sk)sk.remove();wake(500)};
   if(!v||location.hash){if(v)v.remove();if(sk)sk.remove();hideSplash(700);wake(1300);return}
   sk.onclick=finish;v.onended=finish;v.onerror=finish;setTimeout(finish,9000);
-  hideSplash(500);
+  hideSplash(150);v.playbackRate=1.4;
   const p=v.play();if(p&&p.catch)p.catch(()=>finish());
 }
 addEventListener('resize',fit);fit();paint();intro();loadSheet();if(CFG.sheetCsv)setInterval(loadSheet,(CFG.refreshSec||60)*1000);
