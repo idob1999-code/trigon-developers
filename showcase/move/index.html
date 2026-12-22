@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>THE WHITE · הפנטהאוז · סיור</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0d0b09;color:#f3ece0;font-family:"Heebo",system-ui,-apple-system,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0d0b09}
+.layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s ease}
+#still{z-index:1}#vid{z-index:2;opacity:0}
+.shade{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(180deg,#000a 0,#0000 22%,#0000 55%,#000c 100%)}
+header{position:absolute;top:calc(12px + env(safe-area-inset-top));right:16px;left:16px;z-index:6;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.brand{font-size:11px;letter-spacing:.32em;color:#e9c46a;font-weight:600}
+.room{font-size:22px;font-weight:700;margin-top:4px;text-shadow:0 2px 10px #000}
+.sub{font-size:13px;opacity:.85;margin-top:2px}
+#close{background:#0008;border:1px solid #fff4;color:#fff;border-radius:20px;padding:7px 12px;font-size:13px;backdrop-filter:blur(8px)}
+.mini{position:absolute;left:12px;top:calc(92px + env(safe-area-inset-top));width:46%;max-width:300px;aspect-ratio:1160/560;border-radius:12px;overflow:hidden;border:1px solid #ffffff55;z-index:6;box-shadow:0 10px 26px #000a;background:#eee}
+.mini img{width:100%;height:100%;display:block}
+.mini svg{position:absolute;inset:0;width:100%;height:100%}
+.mini b{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#e9c46a;border:2px solid #fff;box-shadow:0 0 0 2px #0006}
+#moves{position:absolute;bottom:calc(84px + env(safe-area-inset-bottom));right:0;left:0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 18px;transition:opacity .3s}
+#moves.hide{opacity:0;pointer-events:none}
+.mv{width:100%;max-width:380px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#15110cd9;border:1px solid #e9c46a88;color:#f3ece0;border-radius:16px;padding:15px 18px;font-size:17px;font-weight:600;backdrop-filter:blur(10px);box-shadow:0 8px 22px #0008}
+.mv.main{background:#e9c46a;color:#1a140c;border-color:#e9c46a}
+.mv.back{background:#0009;border-color:#fff3;font-weight:500;font-size:15px;padding:11px 16px}
+.mv i{font-style:normal;font-size:20px}
+footer{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));right:16px;left:16px;z-index:6;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.note{font-size:11px;opacity:.7;line-height:1.4}
+#book{background:transparent;border:1px solid #e9c46a;color:#e9c46a;border-radius:22px;padding:10px 16px;font-size:14px;font-weight:600;white-space:nowrap}
+#hint{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0d0b09ee;text-align:center;padding:30px;transition:opacity .4s}
+#hint.off{opacity:0;pointer-events:none}
+#hint h1{font-size:26px;font-weight:700}
+#hint p{font-size:15px;opacity:.85;max-width:300px;line-height:1.5}
+#hint button{margin-top:8px;background:#e9c46a;color:#1a140c;border:0;border-radius:26px;padding:15px 34px;font-size:17px;font-weight:700}
+#load{position:absolute;top:50%;left:50%;z-index:7;width:34px;height:34px;margin:-17px;border-radius:50%;border:3px solid #fff3;border-top-color:#e9c46a;animation:sp 1s linear infinite;display:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <img id="still" class="layer" alt="">
+  <video id="vid" class="layer" playsinline muted preload="auto"></video>
+  <div class="shade"></div>
+  <div id="load"></div>
+</div>
+<header>
+  <div><div class="brand">THE WHITE · PH</div><div class="room" id="room"></div><div class="sub" id="sub"></div></div>
+  <button id="close" onclick="history.length>1?history.back():location.href='../v2/#PH'">✕ סגירה</button>
+</header>
+<div class="mini"><img src="../src/ph_map.jpg" alt="מפת הפנטהאוז"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon id="cone" fill="#f0c45c99" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><b id="dot"></b></div>
+<div id="moves"></div>
+<footer><div class="note">הדמיה · דמו של TRIGON<br>נתונים לדוגמה</div><button id="book" onclick="location.href='../v2/#PH&book'">תיאום ביקור</button></footer>
+<div id="hint"><div class="brand">THE WHITE · הפנטהאוז</div><h1>סיור בדירה</h1><p>בוחרים לאן ללכת, והולכים לשם. בכל חדר מחכים לכם הכיוונים הבאים.</p><button id="go">נכנסים ←</button></div>
+<script>
+const D={"start": "entry", "clips": {"c1": {"src": "m/c1_entry_living.mp4", "rev": "m/c1_entry_living_r.mp4", "a": "m/c1_entry_living_a.jpg", "b": "m/c1_entry_living_b.jpg", "keys": [[0, 16.6, 7.0, -120], [2.5, 18.6, 5.0, -145], [4, 19.56, 4.04, -163]]}, "c2": {"src": "m/c2_living_pool.mp4", "rev": "m/c2_living_pool_r.mp4", "a": "m/c2_living_pool_a.jpg", "b": "m/c2_living_pool_b.jpg", "keys": [[0, 15.5, 3.0, 100], [2.5, 11.0, 2.6, 75], [4, 9.14, 2.46, 56]]}, "c3": {"src": "m/c3_living_kitchen.mp4", "rev": "m/c3_living_kitchen_r.mp4", "a": "m/c3_living_kitchen_a.jpg", "b": "m/c3_living_kitchen_b.jpg", "keys": [[0, 22.4, 2.8, 100], [2.3, 21.8, 4.3, 20], [4, 21.28, 5.11, -32]]}}, "stops": {"entry": {"t": "כניסה", "s": "נכנסים ישר לחלל אחד, פתוח לנוף", "img": "m/c1_entry_living_a.jpg", "pos": [16.6, 7.0, -120], "go": [{"l": "לסלון", "c": "c1", "to": "living"}]}, "living": {"t": "סלון", "s": "ויטרינה של 15 מ׳ · נוף לים", "img": "m/c1_entry_living_b.jpg", "pos": [19.56, 4.04, -163], "go": [{"l": "לגג ולבריכה", "c": "c2", "to": "terrace"}, {"l": "למטבח ולפינת האוכל", "c": "c3", "to": "kitchen"}, {"l": "חזרה לכניסה", "c": "c1", "to": "entry", "rev": true, "back": true}]}, "kitchen": {"t": "מטבח ופינת אוכל", "s": "אי טרוורטין · פתוח לסלון", "img": "m/c3_living_kitchen_b.jpg", "pos": [21.28, 5.11, -32], "go": [{"l": "חזרה לסלון", "c": "c3", "to": "living", "rev": true, "back": true}]}, "terrace": {"t": "הגג הפרטי", "s": "181 מ\"ר · יציאה ישירה מהסלון", "img": "m/c2_living_pool_b.jpg", "pos": [9.14, 2.46, 56], "go": [{"l": "חזרה לסלון", "c": "c2", "to": "living", "rev": true, "back": true}]}}};
+const $=s=>document.querySelector(s);
+const AX=[3.2539,-0.178,10.5268],AY=[-0.0798,-4.2177,86.5245];
+const mp=(x,y)=>[AX[0]*x+AX[1]*y+AX[2],AY[0]*x+AY[1]*y+AY[2]];
+function setMap(x,y,h){const p=mp(x,y);$('#dot').style.left=p[0]+'%';$('#dot').style.top=p[1]+'%';
+  const pts=[p];const R=3.2,F=70;for(let k=0;k<=6;k++){const a=(h-F/2+F*k/6)*Math.PI/180;const dx=-Math.sin(a),dy=Math.cos(a);const q=mp(x+dx*R,y+dy*R);pts.push(q)}
+  $('#cone').setAttribute('points',pts.map(q=>q.map(v=>v.toFixed(2)).join(',')).join(' '))}
+function lerpKeys(K,t){if(t<=K[0][0])return K[0].slice(1);for(let i=1;i<K.length;i++){if(t<=K[i][0]){const a=K[i-1],b=K[i],f=(t-a[0])/(b[0]-a[0]);let dh=b[3]-a[3];return[a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,a[3]+dh*f]}}return K[K.length-1].slice(1)}
+let cur=null,busy=false;
+function show(id,img,pos){cur=id;const s=D.stops[id];$('#still').src=img||s.img;$('#room').textContent=s.t;$('#sub').textContent=s.s;setMap(...(pos||s.pos));
+  const m=$('#moves');m.innerHTML='';s.go.forEach((g,i)=>{const b=document.createElement('button');b.className='mv'+(g.back?' back':i===0?' main':'');b.innerHTML=`<span>${g.l}</span><i>${g.back?'↩':'←'}</i>`;b.onclick=()=>go(g);m.appendChild(b)});m.classList.remove('hide')}
+function go(g){if(busy)return;busy=true;const c=D.clips[g.c];const v=$('#vid');$('#moves').classList.add('hide');
+  const src=g.rev?c.rev:c.src;$('#room').textContent=D.stops[g.to].t;$('#sub').textContent='';const K=c.keys;const T=K[K.length-1][0];
+  v.src=src;v.currentTime=0;$('#load').style.display='block';
+  const start=()=>{$('#load').style.display='none';v.style.opacity=1;v.play().catch(()=>{})};
+  v.oncanplay=()=>{v.oncanplay=null;start()};
+  let raf;const tick=()=>{if(v.duration){let t=v.currentTime/v.duration*T;if(g.rev){t=T-t}const p=lerpKeys(K,t);setMap(p[0],p[1],g.rev?p[2]+180:p[2])}raf=requestAnimationFrame(tick)};tick();
+  v.onended=()=>{cancelAnimationFrame(raf);const arr=g.rev?c.a:c.b;$('#still').src=arr;setTimeout(()=>{v.style.opacity=0;show(g.to,arr,g.rev?c.keys[0].slice(1).map((q,i)=>i==2?q+180:q):c.keys[c.keys.length-1].slice(1));busy=false},80)}}
+// preload
+Object.values(D.clips).forEach(c=>[c.a,c.b].forEach(u=>{const i=new Image();i.src=u}));
+$('#go').onclick=()=>{$('#hint').classList.add('off');const pre=document.createElement('video');pre.preload='auto';pre.muted=true;pre.src=D.clips[D.stops[D.start].go[0].c].src;pre.load()};
+show(D.start);
+</script>
+</body>
+</html>
