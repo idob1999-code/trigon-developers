@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>בית וגג · ז׳בוטינסקי 133 · TRIGON</title>
+<meta property="og:title" content="בית וגג · ז׳בוטינסקי 133 · הצעה מ-TRIGON">
+<meta property="og:image" content="https://trigon-developers.pages.dev/p/bvg-3a37b130/og.jpg">
+<style>
+:root{--gold:#e9c46a;--ink:#f6efe2;--bg:#0f0d0b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Heebo,Arial,sans-serif;overflow:hidden}
+.stage{position:fixed;inset:0;overflow:hidden}
+.pic{position:absolute;left:50%;top:0;transform:translateX(-50%) scale(1.08);transform-origin:50% 60%;transition:transform 3.5s cubic-bezier(.3,0,.2,1)}
+.pic.in{transform:translateX(-50%) scale(1)}
+.pic img{width:100%;height:100%;display:block}
+.pic svg{position:absolute;inset:0;width:100%;height:100%}
+.fl{fill:#e9c46a00;stroke:#e9c46a00;stroke-width:3;transition:fill .5s,stroke .5s;cursor:pointer;vector-effect:non-scaling-stroke}
+.fl.on{fill:#e9c46a33;stroke:#e9c46a}
+.fl.sel{fill:#e9c46a66}
+.tag{position:absolute;transform:translate(50%,-50%);opacity:0;transition:opacity .4s,transform .4s;background:#120f0ce6;border:1px solid #e9c46a80;border-radius:10px;padding:4px 8px;font-size:11px;white-space:nowrap;pointer-events:none}
+.tag.on{opacity:1}
+.tag b{color:var(--gold)}
+.top{position:fixed;left:0;right:0;top:0;z-index:5;padding:calc(12px + env(safe-area-inset-top)) 14px 40px;background:linear-gradient(#0f0d0bf2,#0f0d0b00);display:flex;justify-content:space-between;align-items:flex-start}
+.top small{color:var(--gold);font-size:11px;letter-spacing:.14em}
+.top h1{margin:2px 0 0;font-size:20px}
+.live{background:#120f0cd9;border:1px solid #ffffff2e;border-radius:12px;padding:6px 10px;font-size:11px;text-align:center;opacity:0;transition:opacity .6s}
+.live b{display:block;font-size:20px;color:var(--gold)}
+.live.on{opacity:1}
+.bot{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:40px 14px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(#0f0d0b00,#0f0d0bf5 35%)}
+.msg{font-size:15px;line-height:1.45;margin:0 0 12px;opacity:0;transition:opacity .6s}
+.msg.on{opacity:1}
+.msg em{font-style:normal;color:var(--gold);font-weight:700}
+.go{display:block;width:100%;border:0;border-radius:16px;padding:15px;font:inherit;font-weight:800;font-size:17px;background:var(--gold);color:#111;text-align:center;text-decoration:none}
+.go small{display:block;font-weight:500;font-size:12px;opacity:.75;margin-top:2px}
+.sec{display:block;text-align:center;margin-top:10px;color:var(--ink);opacity:.8;font-size:14px;background:none;border:0;font:inherit;width:100%}
+.note{font-size:10px;opacity:.55;text-align:center;margin-top:8px}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:8;background:#17130f;border-top:1px solid #e9c46a55;border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .35s}
+.sheet.on{transform:none}
+.sheet h3{margin:0 0 8px;font-size:18px}
+.row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #ffffff14;font-size:14px}
+.row .st{font-size:12px;border-radius:999px;padding:2px 8px}
+.st.a{background:#2e6b4a;color:#d9f2e3}.st.s{background:#5a4a1e;color:#f3e3b8}.st.x{background:#4a2b2b;color:#f2d6d6}
+.close{position:absolute;left:12px;top:12px;background:#ffffff14;border:0;color:#fff;border-radius:50%;width:32px;height:32px;font-size:15px}
+.mod{position:fixed;inset:0;z-index:9;display:none;place-items:center;background:#000b}
+.mod.on{display:grid}
+.box{background:#17130f;border:1px solid #ffffff30;border-radius:18px;padding:20px;width:min(340px,90vw)}
+.box h4{margin:0 0 6px;font-size:19px}.box p{margin:0 0 12px;font-size:14px;opacity:.8}
+.box input{width:100%;margin:0 0 8px;padding:12px;border-radius:12px;border:1px solid #ffffff30;background:#0f0d0b;color:#fff;font:inherit}
+.box button{width:100%;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:800;background:var(--gold);color:#111}
+</style>
+</head>
+<body>
+<div class="stage"><div class="pic" id="pic"><img id="img" src="front.jpg" alt="בית וגג · ז׳בוטינסקי 133"><svg id="svg" viewBox="0 0 1200 1429" preserveAspectRatio="none"></svg><div id="tags"></div></div></div>
+<div class="top"><div><small>TRIGON · הצעה לבית וגג</small><h1>ז׳בוטינסקי 133</h1></div><div class="live" id="live"><b id="avail">0</b>דירות זמינות<br>בזמן אמת</div></div>
+<div class="bot">
+  <p class="msg" id="msg">ככה ההדמיה שלכם יכולה לעבוד בעמוד הפרויקט: <em>הקומות נדלקות עם מחיר וזמינות</em>, והקונה נוגע בקומה ובוחר דירה.</p>
+  <a class="go" href="../../showcase/">לחוויה המלאה ←<small>פרויקט התצוגה של TRIGON · סיור, תוכניות ותיאום ביקור</small></a>
+  <button class="sec" id="talk">דברו איתי · עידו, TRIGON</button>
+  <div class="note">ההדמיה שלכם · המחירים והזמינות לדוגמה, מתוך טבלה שהצוות שלכם מעדכן</div>
+</div>
+<div class="sheet" id="sheet"><button class="close" id="sx">✕</button><h3 id="sh"></h3><div id="rows"></div></div>
+<div class="mod" id="mod"><div class="box"><h4>נדבר?</h4><p>עידו מ-TRIGON יחזור אליכם עם פרטים על פיילוט לעמוד הפרויקט.</p><input id="fn" placeholder="שם"><input id="fp" placeholder="טלפון" inputmode="tel"><button id="fs">שליחה</button></div></div>
+<script>
+const SHEET='https://docs.google.com/spreadsheets/d/1Z4O6fFUk-fvE2-LKubjCgWAHUbhEe0g2NyacuARyfkQ/gviz/tq?tqx=out:csv';
+const LEAD={url:'https://docs.google.com/forms/d/e/1FAIpQLSeGHw45y0aOaI2OTARe_tbvgjYz7_UVYcHkPuA4adkuJNDciA/formResponse',project:'entry.537507744',name:'entry.1950100689',phone:'entry.473907829',apt:'entry.1896030959',details:'entry.1508563015'};
+/* floor bands measured on their render (1200×1429): floor 1 base y=1169, 128.4 px per floor, facade x 343–905 */
+const BASE=1169,ST=128.4,X0=343,X1=905,NF=7;
+const $=s=>document.querySelector(s);let U=[];
+function csv(t){return t.trim().split('\n').map(l=>l.match(/("([^"]|"")*"|[^,]*)(,|$)/g).map(c=>c.replace(/,$/,'').replace(/^"|"$/g,'').replace(/""/g,'"')))}
+function build(){const s=$('#svg');s.innerHTML='';$('#tags').innerHTML='';
+  for(let f=1;f<=NF;f++){const yb=BASE-(f-1)*ST,yt=yb-ST;
+    const r=document.createElementNS('http://www.w3.org/2000/svg','rect');Object.assign(r.dataset,{f});
+    r.setAttribute('x',X0);r.setAttribute('y',yt);r.setAttribute('width',X1-X0);r.setAttribute('height',ST);r.setAttribute('class','fl');r.onclick=()=>openF(f);s.append(r);
+    const us=U.filter(u=>+u[1]===f),av=us.filter(u=>u[5]==='זמינה'),min=Math.min(...av.map(u=>+u[4]));
+    const t=document.createElement('div');t.className='tag';t.dataset.f=f;t.style.top=((yt+yb)/2/1429*100)+'%';t.style.right=(100-(X0+X1)/2/1200*100)+'%';
+    t.innerHTML=av.length?`קומה ${f} · <b>מ־<bdi dir="ltr">₪${(min/1e6).toFixed(2)}M</bdi></b> · ${av.length} זמינות`:`קומה ${f} · נמכרה`;$('#tags').append(t)}
+  $('#avail').textContent=U.filter(u=>u[5]==='זמינה').length}
+function light(){let f=1;const t=setInterval(()=>{const r=document.querySelector(`.fl[data-f="${f}"]`),g=document.querySelector(`.tag[data-f="${f}"]`);r&&r.classList.add('on');g&&g.classList.add('on');if(++f>NF){clearInterval(t);$('#live').classList.add('on');$('#msg').classList.add('on')}},380)}
+function openF(f){document.querySelectorAll('.fl').forEach(r=>r.classList.toggle('sel',+r.dataset.f===f));const us=U.filter(u=>+u[1]===f);
+  $('#sh').textContent=`קומה ${f}`;$('#rows').innerHTML=us.map(u=>`<div class="row"><span>דירה ${u[0]} · ${u[2]} חד׳ · ${u[3]} מ״ר</span><span>${u[5]==='זמינה'?'₪'+(+u[4]).toLocaleString('he-IL'):''} <span class="st ${u[5]==='זמינה'?'a':u[5]==='שמורה'?'s':'x'}">${u[5]}</span></span></div>`).join('')+'<div class="note">מחירים לדוגמה · בתוצר: תוכנית קומה, סיור בדירה ותיאום ביקור</div>';$('#sheet').classList.add('on')}
+$('#sx').onclick=()=>{$('#sheet').classList.remove('on');document.querySelectorAll('.fl').forEach(r=>r.classList.remove('sel'))};
+$('#talk').onclick=()=>$('#mod').classList.add('on');$('#mod').onclick=e=>{if(e.target.id==='mod')$('#mod').classList.remove('on')};
+$('#fs').onclick=()=>{const b=new FormData();b.append(LEAD.project,'בית וגג · ז׳בוטינסקי 133 (פנייה)');b.append(LEAD.name,$('#fn').value);b.append(LEAD.phone,$('#fp').value);b.append(LEAD.apt,'');b.append(LEAD.details,'יזם · מהפתיחה האישית');fetch(LEAD.url,{method:'POST',mode:'no-cors',body:b}).finally(()=>{$('.box').innerHTML='<h4>תודה!</h4><p>עידו יחזור אליכם בקרוב.</p>'})};
+function fit(){const ph=document.querySelector('.bot').offsetHeight,top=78;const avail=innerHeight-ph-top+30;/* building rows 150..1180 of 1429 must fit */const k=Math.min(avail/(1180-150),innerWidth*1.05/(X1-X0+120));const w=1200*k,h=1429*k;const p=$('#pic');p.style.width=w+'px';p.style.height=h+'px';p.style.top=(top-150*k)+'px'}
+$('#img').onload=()=>{fit();requestAnimationFrame(()=>$('#pic').classList.add('in'))};addEventListener('resize',fit);
+fetch(SHEET).then(r=>r.text()).then(t=>{U=csv(t).slice(1).filter(r=>r[0])}).catch(()=>{}).finally(()=>{build();setTimeout(light,1600)});
+</script>
+</body>
+</html>
