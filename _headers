@@ -4,5 +4,3 @@
 /showcase/*
   X-Robots-Tag: noindex, nofollow, noarchive
   Access-Control-Allow-Origin: *
-/showcase/tour_src/*
-  Access-Control-Allow-Origin: *
