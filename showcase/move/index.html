@@ -60,7 +60,7 @@ const $=s=>document.querySelector(s);
 const AX=[3.2539,-0.178,10.5268],AY=[-0.0798,-4.2177,86.5245];
 const mp=(x,y)=>[AX[0]*x+AX[1]*y+AX[2],AY[0]*x+AY[1]*y+AY[2]];
 function setMap(x,y,h){const p=mp(x,y);$('#dot').style.left=p[0]+'%';$('#dot').style.top=p[1]+'%';
-  const pts=[p];const R=3.2,F=70;for(let k=0;k<=6;k++){const a=(h-F/2+F*k/6)*Math.PI/180;const dx=-Math.sin(a),dy=Math.cos(a);const q=mp(x+dx*R,y+dy*R);pts.push(q)}
+  const pts=[p];const R=7,F=64;for(let k=0;k<=6;k++){const a=(h-F/2+F*k/6)*Math.PI/180;const dx=-Math.sin(a),dy=Math.cos(a);const q=mp(x+dx*R,y+dy*R);pts.push(q)}
   $('#cone').setAttribute('points',pts.map(q=>q.map(v=>v.toFixed(2)).join(',')).join(' '))}
 function lerpKeys(K,t){if(t<=K[0][0])return K[0].slice(1);for(let i=1;i<K.length;i++){if(t<=K[i][0]){const a=K[i-1],b=K[i],f=(t-a[0])/(b[0]-a[0]);let dh=b[3]-a[3];return[a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,a[3]+dh*f]}}return K[K.length-1].slice(1)}
 let cur=null,busy=false;
