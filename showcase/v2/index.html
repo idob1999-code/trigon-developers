@@ -202,8 +202,8 @@ function sheet(){const u=sel;if(!u){$('#sheet').innerHTML='';return}
   $('#sub').textContent=`${fl===0?'קרקע':fl===8?'פנטהאוז · קומה 8':'קומה '+fl} · ${t} ${u.id}`;
   $('#sheet').innerHTML=`<div><div class="srow"><h2>${t} ${u.id}</h2><span class="st ${u.status}">${ST[u.status]}</span><span class="price">${money(u.price)}</span></div>
    <div class="meta">${u.rooms} חדרים · ${u.sqm} מ"ר · ${u.extra||''}</div></div>
-   ${u.id==='PH'?`<button class="go" id="aGo">▶ צפייה בדירה<small>סיור בכל הדירה · מהכניסה ועד הבריכה</small></button>`:`<button class="go" id="aGo">▶ צפייה בדירה לדוגמה<small>בדמו פתוח לסיור הפנטהאוז</small></button>`}`;
-  $('#aGo').onclick=()=>guided();
+   ${u.id==='PH'?`<button class="go" id="aGo">▶ טריילר הדירה<small>שוט אחד רציף · עם מוזיקה</small></button><button class="sec2" id="aMove" style="width:100%;margin-top:8px">סיור בחדרים · בוחרים לאן ללכת ←</button>`:`<button class="go" id="aGo">▶ צפייה בדירה לדוגמה<small>בדמו פתוח לסיור הפנטהאוז</small></button>`}`;
+  $('#aGo').onclick=()=>u.id==='PH'?playTrailer():guided();{const m=$('#aMove');if(m)m.onclick=()=>location.href='../move/'}
 }
 
 const GCAM={"entry": {"p": [64.96, 47.93], "cone": [[64.96, 47.93], [54.44, 59.58], [56.36, 62.32], [58.65, 64.58], [61.22, 66.26], [63.96, 67.26], [66.75, 67.54], [69.47, 67.08]]}, "living": {"p": [86.81, 74.93], "cone": [[86.81, 74.93], [71.82, 65.98], [71.29, 69.77], [71.28, 73.87], [71.81, 78.16], [72.89, 82.49], [74.52, 86.7], [76.66, 90.62]]}, "dining": {"p": [79.09, 61.09], "cone": [[79.09, 61.09], [93.4, 60.03], [92.29, 56.4], [90.79, 53.04], [88.94, 50.04], [86.82, 47.48], [84.5, 45.41], [82.04, 43.88]]}, "terrace": {"p": [30.45, 80.51], "cone": [[30.45, 80.51], [39.67, 61.76], [37.34, 60.07], [34.83, 59.05], [32.19, 58.7], [29.49, 59.05], [26.81, 60.07], [24.21, 61.76]]}, "pool": {"p": [34.56, 21.78], "cone": [[34.56, 21.78], [26.09, 33.6], [27.96, 35.09], [30.11, 36.1], [32.43, 36.58], [34.84, 36.51], [37.23, 35.89], [39.5, 34.76]]}, "master": {"p": [83.09, 20.81], "cone": [[83.09, 20.81], [75.47, 9.77], [73.96, 11.07], [72.72, 12.71], [71.8, 14.65], [71.25, 16.85], [71.08, 19.25], [71.33, 21.76]]}};
@@ -237,11 +237,12 @@ function reelOf(u){if(u.id==='PH')return '../src/ph_reel.mp4';if(u.type==='garde
 const PHT=[[0,'living','סלון'],[5,'kitchen','מטבח'],[11,'master','סוויטת הורים'],[15.5,'terrace','יציאה לגג'],[19,'pool','בריכה בשקיעה']];
 function phStep(t){let i=0;PHT.forEach((p,k)=>{if(t>=p[0])i=k});return i}
 function vmapSet(i){const P=D.dots['8'].H,pts=PHT.map(p=>P[p[1]]);$('#vroute').setAttribute('points',pts.map(p=>p.join(',')).join(' '));$('#vdone').setAttribute('points',pts.slice(0,i+1).map(p=>p.join(',')).join(' '));$('#vdot').style.left=pts[i][0]+'%';$('#vdot').style.top=pts[i][1]+'%';$('#vcap').textContent=PHT[i][2];$('#vcap').style.opacity=1}
-function playReel(){$('#vmapimg').src='../'+D.F['8'].img;vmapSet(0);const v=$('#vid');v.src=reelOf(sel);$('#vend h3').textContent=`אהבתם את ${sel.type==='penthouse'?'הפנטהאוז':'הדירה'}?`;$('#vcap').textContent='';v.controls=false;$('#video').classList.add('open');$('#vend').classList.remove('show');v.currentTime=0;v.play().catch(()=>{v.controls=true})}
+function playReel(){window._trailer=false;$('#vmap').style.display='';$('#vmapimg').src='../'+D.F['8'].img;vmapSet(0);const v=$('#vid');v.src=reelOf(sel);$('#vend h3').textContent=`אהבתם את ${sel.type==='penthouse'?'הפנטהאוז':'הדירה'}?`;$('#vcap').textContent='';v.controls=false;$('#video').classList.add('open');$('#vend').classList.remove('show');v.currentTime=0;v.play().catch(()=>{v.controls=true})}
+function playTrailer(){const v=$('#vid');window._trailer=true;$('#vmap').style.display='none';v.src='../trailer.mp4';v.muted=false;v.controls=false;$('#vcap').textContent='';$('#vend h3').textContent='אהבתם את הפנטהאוז?';$('#vRooms').textContent='סיור בחדרים ←';$('#video').classList.add('open');$('#vend').classList.remove('show');v.currentTime=0;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{v.controls=true})})}
 $('#vid').addEventListener('ended',()=>$('#vend').classList.add('show'));
 $('#vid').addEventListener('timeupdate',()=>{const i=phStep($('#vid').currentTime);if($('#vcap').textContent!==PHT[i][2])vmapSet(i)});
-$('#vx').onclick=()=>{$('#vid').pause();$('#video').classList.remove('open')};
-$('#vBook').onclick=()=>book();$('#vRooms').onclick=()=>{$('#vid').pause();$('#video').classList.remove('open');gClose()};$('#vAgain').onclick=()=>{if($('#gt').classList.contains('open')){$('#video').appendChild($('#vend'));guided()}else playReel()};
+$('#vx').onclick=()=>{$('#vid').pause();$('#video').classList.remove('open');window._trailer=false;$('#vmap').style.display=''};
+$('#vBook').onclick=()=>book();$('#vRooms').onclick=()=>{if(window._trailer){location.href='../move/';return}$('#vid').pause();$('#video').classList.remove('open');gClose()};$('#vAgain').onclick=()=>{if(window._trailer){playTrailer();return}if($('#gt').classList.contains('open')){$('#video').appendChild($('#vend'));guided()}else playReel()};
 // room card with 180° look dial
 let ang=90,dragX=null;
 function setAng(a){ang=Math.max(0,Math.min(180,a));$('#cimg').style.objectPosition=`${100-ang/180*100}% 50%`;$('#deg').textContent=Math.round(ang)+'°';
