@@ -71,8 +71,8 @@ function go(g){if(busy)return;busy=true;const c=D.clips[g.c];const v=$('#vid');$
   v.src=src;v.currentTime=0;$('#load').style.display='block';
   const start=()=>{$('#load').style.display='none';v.style.opacity=1;v.play().catch(()=>{})};
   v.oncanplay=()=>{v.oncanplay=null;start()};
-  let raf;const tick=()=>{if(v.duration){let t=v.currentTime/v.duration*T;if(g.rev){t=T-t}const p=lerpKeys(K,t);setMap(p[0],p[1],g.rev?p[2]+180:p[2])}raf=requestAnimationFrame(tick)};tick();
-  v.onended=()=>{cancelAnimationFrame(raf);const arr=g.rev?c.a:c.b;$('#still').src=arr;setTimeout(()=>{v.style.opacity=0;show(g.to,arr,g.rev?c.keys[0].slice(1).map((q,i)=>i==2?q+180:q):c.keys[c.keys.length-1].slice(1));busy=false},80)}}
+  let raf;const tick=()=>{if(v.duration){let t=v.currentTime/v.duration*T;if(g.rev){t=T-t}const p=lerpKeys(K,t);setMap(p[0],p[1],p[2])}raf=requestAnimationFrame(tick)};tick();
+  v.onended=()=>{cancelAnimationFrame(raf);const arr=g.rev?c.a:c.b;$('#still').src=arr;setTimeout(()=>{v.style.opacity=0;show(g.to,arr,g.rev?c.keys[0].slice(1):c.keys[c.keys.length-1].slice(1));busy=false},80)}}
 // preload
 Object.values(D.clips).forEach(c=>[c.a,c.b].forEach(u=>{const i=new Image();i.src=u}));
 $('#go').onclick=()=>{$('#hint').classList.add('off');const pre=document.createElement('video');pre.preload='auto';pre.muted=true;pre.src=D.clips[D.stops[D.start].go[0].c].src;pre.load()};
