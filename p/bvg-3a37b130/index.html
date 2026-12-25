@@ -56,7 +56,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 <div class="top"><div><small>TRIGON · הצעה לבית וגג</small><h1>ז׳בוטינסקי 133</h1></div><div class="live" id="live"><b id="avail">0</b>דירות זמינות<br>בזמן אמת</div></div>
 <div class="bot">
   <p class="msg" id="msg">ככה ההדמיה שלכם יכולה לעבוד בעמוד הפרויקט: <em>הקומות נדלקות עם מחיר וזמינות</em>, והקונה נוגע בקומה ובוחר דירה.</p>
-  <a class="go" href="../../showcase/">לחוויה המלאה ←<small>פרויקט התצוגה של TRIGON · סיור, תוכניות ותיאום ביקור</small></a>
+  <button class="go" id="trl">▶ צפו בטריילר · 16 שניות<small>ככה ייראה פנטהאוז אצלכם · הדמיה שנראית כמו צילום</small></button>
+  <a class="sec" id="full" href="../../showcase/" style="display:block;text-align:center;text-decoration:none;margin-top:8px">לפרויקט התצוגה המלא ←<span style="display:block;font-size:12px;opacity:.75;margin-top:2px">THE WHITE · פרויקט הדגמה של TRIGON, ככה ייראה עמוד הפרויקט שלכם</span></a>
   <button class="sec" id="talk">דברו איתי · עידו, TRIGON</button>
   <div class="note">ההדמיה שלכם · המחירים והזמינות לדוגמה, מתוך טבלה שהצוות שלכם מעדכן</div>
 </div>
@@ -86,6 +87,24 @@ $('#fs').onclick=()=>{const b=new FormData();b.append(LEAD.project,'בית וג�
 function fit(){const ph=document.querySelector('.bot').offsetHeight,top=78;const avail=innerHeight-ph-top+30;/* building rows 150..1180 of 1429 must fit */const k=Math.min(avail/(1180-150),innerWidth*1.05/(X1-X0+120));const w=1200*k,h=1429*k;const p=$('#pic');p.style.width=w+'px';p.style.height=h+'px';p.style.top=(top-150*k)+'px'}
 $('#img').onload=()=>{fit();requestAnimationFrame(()=>$('#pic').classList.add('in'))};addEventListener('resize',fit);
 fetch(SHEET).then(r=>r.text()).then(t=>{U=csv(t).slice(1).filter(r=>r[0])}).catch(()=>{}).finally(()=>{build();setTimeout(light,1600)});
+</script>
+<div id="tv" style="position:fixed;inset:0;z-index:99;background:#0d0b09;display:none;align-items:center;justify-content:center">
+<video id="tvv" playsinline preload="metadata" style="width:100%;height:100%;object-fit:contain;background:#0d0b09"></video>
+<button id="tvx" style="position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;background:#0009;color:#fff;border:1px solid #fff4;border-radius:20px;padding:8px 14px;font-size:14px">✕ סגירה</button>
+<div id="tve" style="position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0d0b09;padding:24px;text-align:center">
+<div style="color:#e9c46a;letter-spacing:.3em;font-size:12px">TRIGON · SEE BEYOND</div>
+<div style="color:#f3ece0;font-size:22px;font-weight:700">רוצים כזה לז׳בוטינסקי 133?</div>
+<a href="../../showcase/" style="background:#e9c46a;color:#1a140c;border-radius:24px;padding:13px 26px;font-weight:700;text-decoration:none">לפרויקט התצוגה המלא ←</a>
+<button id="tvt" style="background:transparent;border:1px solid #e9c46a;color:#e9c46a;border-radius:24px;padding:11px 22px;font-size:15px">דברו איתי · עידו</button>
+<button id="tva" style="background:transparent;border:0;color:#f3ece0;opacity:.7;font-size:14px">לצפות שוב</button>
+</div></div>
+<script>
+(function(){const tv=document.getElementById('tv'),v=document.getElementById('tvv'),e=document.getElementById('tve');
+function play(){tv.style.display='flex';e.style.display='none';v.src='../../showcase/trailer.mp4';v.currentTime=0;v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{v.controls=true})})}
+document.getElementById('trl').onclick=play;document.getElementById('tva').onclick=play;
+document.getElementById('tvx').onclick=()=>{v.pause();tv.style.display='none'};
+v.addEventListener('ended',()=>{e.style.display='flex'});
+document.getElementById('tvt').onclick=()=>{v.pause();tv.style.display='none';const t=document.getElementById('talk');if(t)t.click()};})();
 </script>
 </body>
 </html>
