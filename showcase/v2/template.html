@@ -13,7 +13,7 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Heebo
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .app{position:fixed;inset:0;display:flex;flex-direction:column}
 /* header */
-.tstrip{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;border:0;border-bottom:1px solid #e9c46a40;background:linear-gradient(90deg,#1a150f,#2a2116);color:#f3e6c4;font:inherit;font-size:12px;padding:calc(6px + env(safe-area-inset-top)) 14px 6px;cursor:pointer}.tstrip b{letter-spacing:.12em;color:#e9c46a}.tstrip em{font-style:normal;color:#e9c46a;font-weight:700;white-space:nowrap}
+.tstrip{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;border:0;border-bottom:1px solid #e9c46a40;background:linear-gradient(90deg,#1a150f,#2a2116);color:#f3e6c4;font:inherit;font-size:12px;padding:calc(5px + env(safe-area-inset-top)) 14px 5px;cursor:pointer}.tstrip b{letter-spacing:.12em;color:#e9c46a}.tstrip em{font-style:normal;background:#e9c46a;color:#1a140c;font-weight:800;border-radius:999px;padding:1px 10px;white-space:nowrap;flex:none}.tstrip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}@media (max-width:420px){.tstrip{font-size:11.5px!important;padding-inline:10px!important}.tstrip i{display:none}}
 .tstrip~.hd{padding-top:8px}
 .hd{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;z-index:5}
 .brand{flex:1;min-width:0}.brand b{display:block;font-size:13px;letter-spacing:.18em;font-weight:700}.brand span{display:block;font-size:11px;color:var(--mute);letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -123,7 +123,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 </head>
 <body>
 <div class="app" id="app">
-  <button class="tstrip" id="tstrip"><span>דמו של <b>TRIGON</b> · ככה ייראה הפרויקט שלכם</span><em>לפרטים ←</em></button>
+  <button class="tstrip" id="tstrip"><span><i style="font-style:normal">דמו של </i><b>TRIGON</b> · ככה ייראה הפרויקט שלכם</span><em>לפרטים ←</em></button>
   <div class="hd"><a href="../" class="bk" aria-label="חזרה לבניין" style="color:var(--ink);text-decoration:none;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:7px 11px;white-space:nowrap">→ בניין</a><div class="brand"><b>THE WHITE</b><span id="sub">תל אביב · פרויקט תצוגה של TRIGON</span></div><button class="book" id="bookTop">תיאום ביקור</button></div>
   <div class="bar">
     <div class="tabs" id="tabs" style="display:none"></div>
@@ -255,15 +255,15 @@ $('#cx').onclick=()=>$('#card').classList.remove('open');$('#prv').onclick=()=>o
 const ph=$('#cph');ph.addEventListener('pointerdown',e=>{dragX=e.clientX;ph.setPointerCapture(e.pointerId)});
 ph.addEventListener('pointermove',e=>{});
 ph.addEventListener('pointerup',e=>{if(dragX===null)return;const dx=e.clientX-dragX;dragX=null;if(Math.abs(dx)>45)openRoom(cur+(dx<0?1:-1))});ph.addEventListener('pointercancel',()=>dragX=null);
-$('#bookTop').onclick=()=>book();$('#tstrip').onclick=()=>book(1);$('#bookCard').onclick=()=>book();
-function book(dev){const u=dev?null:sel;let when='';$('#mbox').innerHTML=`${dev?'<h4>רוצים כזה לפרויקט שלכם?</h4><p>תצוגה כזו לעמוד הפרויקט שלכם, תוך 10 ימים מהתוכניות. השאירו פרטים ועידו מ-TRIGON יחזור אליכם.</p>':'<h4>תיאום ביקור</h4><p>'+(u?u.id+' · ':'')+'נחזור אליכם לתיאום ביקור במשרד המכירות</p>'}
+$('#bookTop').onclick=()=>book();$('#bookCard').onclick=()=>book();
+function book(){const u=sel;let when='';$('#mbox').innerHTML=`<h4>תיאום ביקור</h4><p>${u?u.id+' · ':''}כך זה נראה לקונה. הבניין בדיוני, והפרטים כאן מגיעים ל-TRIGON.</p>
   <input id="bn" placeholder="שם מלא" autocomplete="name"><input id="bp" placeholder="טלפון" inputmode="tel" autocomplete="tel">
-  ${dev?'<input id="bco" placeholder="חברה / פרויקט">':'<div class="chips"><button>בוקר</button><button>צהריים</button><button>ערב</button></div>'}<button class="send" id="bs">שליחה</button>`;
+  <div class="chips"><button>בוקר</button><button>צהריים</button><button>ערב</button></div><button class="send" id="bs">שליחה</button>`;
   $('#mbox').querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{when=b.textContent;$('#mbox').querySelectorAll('.chips button').forEach(x=>x.classList.toggle('on',x===b))});
-  $('#bs').onclick=()=>{const n=$('#bn').value.trim(),p=$('#bp').value.trim();if(!n||p.replace(/\D/g,'').length<9){$('#bp').style.borderColor='#d66';return}
-    const b=new URLSearchParams();b.append(LEAD.project,'THE WHITE (תצוגה)');b.append(LEAD.name,n);b.append(LEAD.phone,p);b.append(LEAD.apt,u?u.id:'');b.append(LEAD.details,dev?'יזם · רוצה תצוגה לפרויקט'+($('#bco')&&$('#bco').value?' · '+$('#bco').value:''):'תיאום ביקור'+(when?' · '+when:''));
+  $('#bs').onclick=()=>{const n=$('#bn').value.trim(),p=$('#bp').value.trim();const bn=!n,bp=p.replace(/\D/g,'').length<9;$('#bn').style.borderColor=bn?'#d66':'';$('#bp').style.borderColor=bp?'#d66':'';if(bn||bp)return;
+    const b=new URLSearchParams();b.append(LEAD.project,'THE WHITE (תצוגה)');b.append(LEAD.name,n);b.append(LEAD.phone,p);b.append(LEAD.apt,u?u.id:'');b.append(LEAD.details,'תיאום ביקור בדמו'+(when?' · '+when:''));
     try{fetch(LEAD.url,{method:'POST',mode:'no-cors',body:b}).catch(()=>{})}catch(e){}
-    $('#mbox').innerHTML='<div class="ok"><h4>תודה!</h4><p>'+(dev?'עידו מ-TRIGON יחזור אליכם בקרוב.':'נציג יחזור אליכם בקרוב לתיאום הביקור.')+'</p><button class="send" id="bc">סגירה</button></div>';$('#bc').onclick=()=>$('#mod').classList.remove('open')};
+    $('#mbox').innerHTML='<div class="ok"><h4>ככה פנייה נכנסת</h4><p>אצלכם היא מגיעה לצוות המכירות'+(u?', עם מספר הדירה: '+u.id:'')+'.</p><button class="send" id="bo" style="margin-bottom:8px;background:#e9c46a">רוצים כזה לפרויקט שלכם?</button><button class="send" id="bc" style="background:none;color:inherit;border:1px solid var(--line)">חזרה לדמו</button></div>';$('#bo').onclick=()=>{$('#mod').classList.remove('open');TrigonOffer.open()};$('#bc').onclick=()=>$('#mod').classList.remove('open')};
   $('#mod').classList.add('open')}
 $('#mod').onclick=e=>{if(e.target.id==='mod')$('#mod').classList.remove('open')};
 addEventListener('resize',layout);
@@ -273,7 +273,8 @@ async function sync(){try{const t=await (await fetch(CSV+'&t='+Date.now(),{cache
   const h=rows.shift(),iA=h.indexOf('דירה'),iP=h.indexOf('מחיר'),iS=h.indexOf('סטטוס'),MAP={'זמינה':'available','שמורה':'reserved','נמכרה':'sold'};
   rows.forEach(r=>{const u=D.units.find(x=>x.id===r[iA]);if(!u)return;if(+r[iP])u.price=+r[iP];if(MAP[r[iS]])u.status=MAP[r[iS]]});sheet()}catch(e){}}
 sync();setInterval(sync,60000);
-const h=(location.hash||'').slice(1).split('&')[0];if(location.hash.includes('&book'))setTimeout(()=>book(),600);if(location.hash.includes('&dev'))setTimeout(()=>book(1),600);const hu=D.units.find(u=>u.id===h);hu?go(hu.floor,hu.id):go(/^f\d$/.test(h)?+h[1]:4);
+const h=(location.hash||'').slice(1).split('&')[0];if(location.hash.includes('&book'))setTimeout(()=>book(),600);if(location.hash.includes('&dev'))setTimeout(()=>TrigonOffer.open(),600);const hu=D.units.find(u=>u.id===h);hu?go(hu.floor,hu.id):go(/^f\d$/.test(h)?+h[1]:4);
 </script>
+<script src="../offer.js"></script>
 </body>
 </html>

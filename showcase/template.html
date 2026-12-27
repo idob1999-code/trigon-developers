@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>THE WHITE · תל אביב · פרויקט תצוגה של TRIGON</title>
 <meta name="claude:search" content="An interactive building selector: a photoreal white Tel Aviv residential tower where each floor lights up with price and availability. Visitors filter by room count, tap a floor and see its apartments with status. A real-estate floor picker and availability map, marked as a TRIGON showcase project with sample prices.">
+<meta property="og:title" content="TRIGON · הקונה בוחר דירה לבד, בעמוד הפרויקט שלכם">
+<meta property="og:description" content="דמו חי ליזמים: קומה, דירה, מחיר וזמינות. נגעו ובחרו דירה.">
+<meta property="og:type" content="website"><meta property="og:image" content="https://trigon-developers.pages.dev/showcase/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -84,7 +87,8 @@ header{position:absolute;top:0;right:0;left:0;display:flex;justify-content:space
 #toast.show{opacity:1;transform:translate(-50%,-50%)}
 #drone{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:19;background:#0b0c10;transition:opacity .9s}
 #skipD{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:21;background:#ffffffd9;border:0;border-radius:12px;font:inherit;font-size:13px;font-weight:700;padding:7px 14px;cursor:pointer}
-#intro{position:absolute;inset:0;z-index:20;background:#0b0c10;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;transition:opacity 1s}
+#intro img{width:min(92vw,720px);height:auto;display:block}
+#intro{position:absolute;inset:0;z-index:20;background:#000815;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;transition:opacity 1s}
 #intro b{letter-spacing:.4em;font-size:15px;font-weight:500}
 #intro span{font-size:12px;color:var(--mut);letter-spacing:.2em}
 @media (max-width:820px){
@@ -109,7 +113,7 @@ body.dimmed .proof{display:none}
 @media (max-width:820px){.proof{bottom:auto;top:calc(64px + env(safe-area-inset-top));left:10px;font-size:12px}}
 .pmodal{position:fixed;inset:0;z-index:70;background:#0b0c10e6;display:flex;align-items:center;justify-content:center;padding:16px}
 .pmodal .pc{background:#fff;border-radius:18px;max-width:560px;width:100%;overflow:hidden;color:#1b1c20}
-.pmodal .pc img{width:100%;aspect-ratio:1200/630;object-fit:cover;display:block}
+.pmodal .pc{max-height:92vh;overflow:auto}.pmodal .pc img{width:100%;height:auto;display:block}
 .pmodal .pb{padding:16px;display:flex;flex-direction:column;gap:10px}
 .pmodal h3{font-size:20px;font-weight:800}.pmodal p{font-size:14px;color:#55575e;line-height:1.55}
 .pmodal .row{display:flex;gap:8px}
@@ -248,8 +252,8 @@ body.dimmed .proof{display:none}
 @media (max-width:700px){body.tags-on header .brand p{display:none}}
 
 /* unified boutique language (21.12 review): dark warm glass + solid gold, same as the apartment screen */
-.tstrip{position:fixed;left:0;right:0;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;border-bottom:1px solid #e9c46a40;background:linear-gradient(90deg,#1a150f,#2a2116);color:#f3e6c4;font:inherit;font-size:12px;padding:calc(6px + env(safe-area-inset-top)) 14px 6px;text-decoration:none}
-.tstrip b{letter-spacing:.12em;color:#e9c46a}.tstrip em{font-style:normal;color:#e9c46a;font-weight:700}
+.tstrip{position:fixed;left:0;right:0;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;border-bottom:1px solid #e9c46a40;background:linear-gradient(90deg,#1a150f,#2a2116);color:#f3e6c4;font:inherit;font-size:12px;padding:calc(5px + env(safe-area-inset-top)) 14px 5px;text-decoration:none}
+.tstrip b{letter-spacing:.12em;color:#e9c46a}.tstrip em{font-style:normal;background:#e9c46a;color:#1a140c;font-weight:800;border-radius:999px;padding:1px 10px;white-space:nowrap;flex:none}.tstrip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}@media (max-width:420px){.tstrip{font-size:11.5px!important;padding-inline:10px!important}.tstrip i{display:none}}
 header{top:calc(30px + env(safe-area-inset-top))!important}
 .live{background:#120f0cd9!important;border:1px solid #ffffff2e!important;color:#f6efe2!important}
 .proof{background:#120f0cd9!important;border:1px solid #e9c46a55!important;color:#f6efe2!important}
@@ -275,7 +279,7 @@ header{top:calc(30px + env(safe-area-inset-top))!important}
   <div id="tags"></div><div id="fade"></div>
 </div>
 
-<a class="tstrip" href="v2/#PH&dev"><span>דמו של <b>TRIGON</b> · ככה ייראה הפרויקט שלכם</span><em>לפרטים ←</em></a>
+<a class="tstrip" href="#details"><span><i style="font-style:normal">דמו של </i><b>TRIGON</b> · ככה ייראה הפרויקט שלכם</span><em>לפרטים ←</em></a>
 <header>
   <div class="brand">
     <h1>THE WHITE</h1>
@@ -286,7 +290,7 @@ header{top:calc(30px + env(safe-area-inset-top))!important}
   </div>
 </header>
 
-<button class="proof" id="proofB" aria-label="פרויקט אמיתי: גורדון 18"><img src="https://mivnestudio.com/img/og.jpg" alt=""><span>פרויקט אמיתי שבנינו<small>גורדון 18, חיפה · מתוכניות</small></span></button>
+<button class="proof" id="proofB" aria-label="דוגמה אמיתית: דירה בחיפה, מתוכניות"><img src="src/gordon_thumb.jpg" alt=""><span>דירה אמיתית, מתוכניות<small>התוכנית וההדמיה · חיפה</small></span></button>
 <div id="tip"><h4></h4><p></p><div class="pr"></div></div>
 
 <div id="bar">
@@ -318,7 +322,7 @@ header{top:calc(30px + env(safe-area-inset-top))!important}
 </section>
 <div id="toast"></div>
 <video id="drone" muted playsinline preload="auto" poster="frame1.jpg" src="src/drone_rev.mp4"></video><button id="skipD">דלג ←</button>
-<div id="intro"><b>TRIGON</b><span>SEE BEYOND</span></div>
+<div id="intro"><img src="src/logotrigon.jpg" alt="TRIGON, See Beyond" width="1200" height="675"></div>
 
 <script>
 const DATA=__DATA__;
@@ -643,7 +647,7 @@ function legendHtml(){return `<div class="rooms" style="grid-template-columns:au
 function sendLead(u){const F=CFG.leadForm;if(!F)return;const b=new URLSearchParams();b.append(F.project,'THE WHITE (תצוגה)');b.append(F.name,$('#ln').value);b.append(F.phone,$('#lp').value);b.append(F.apt,u.id);b.append(F.details,`${RT(u)} · ${FNAME(u.floor)} · ${moneyFull(u.price)} · צפה בדירות: ${SEEN.join(', ')}`);
   try{fetch(F.url,{method:'POST',mode:'no-cors',body:b}).catch(()=>{})}catch(e){}}
 $('#plAll').onclick=()=>selectUnit(null);
-$('#proofB').onclick=()=>{const m=document.createElement('div');m.className='pmodal';m.innerHTML=`<div class="pc"><img src="https://mivnestudio.com/img/og.jpg" alt="גורדון 18, חיפה"><div class="pb"><h3>גורדון 18, חיפה · פרויקט אמיתי</h3><p>נכס אמיתי שבנינו מהתוכניות המקוריות: הגעה ושכונה, סרט, סיור בנכס, מודל תלת־ממד, תוכנית מכר ותוכניות. כך נראה פרויקט שלכם אחרי 10 ימים מקבלת התוכניות.</p><div class="row"><a href="https://mivnestudio.com" target="_blank" rel="noopener" style="background:#1b1c20;color:#fff">לצפייה בפרויקט ←</a><button style="background:#F1EEE8;color:#1b1c20">חזרה</button></div></div></div>`;m.onclick=e=>{if(e.target===m||e.target.tagName==='BUTTON')m.remove()};document.body.appendChild(m)};
+$('#proofB').onclick=()=>{const m=document.createElement('div');m.className='pmodal';m.innerHTML=`<div class="pc"><img src="src/gordon_plan_render.jpg" alt="למעלה תוכנית הסלון עם מידות, למטה ההדמיה של אותו סלון"><div class="pb"><h3>אותו סלון: התוכנית וההדמיה</h3><p>דופלקס בחיפה, דירה פרטית ולא פרויקט של יזם. בנינו אותו מתוכניות אדריכל, לפי המידות. כך נבנות גם הדירות בפרויקט שלכם.</p><div class="row"><button data-o style="background:#e9c46a;color:#1a140c">${$('.tstrip em').textContent}</button><button style="background:#F1EEE8;color:#1b1c20">חזרה לבניין</button></div></div></div>`;m.onclick=e=>{if(e.target===m||e.target.tagName==='BUTTON'){m.remove();if(e.target.dataset.o!==undefined)TrigonOffer.open()}};document.body.appendChild(m)};
 $('#plBack').onclick=()=>{$('#plan').classList.remove('open')};
 $('#plUp').onclick=()=>{if(pf<6){pf++;drawPlan();selectUnit(null)}};$('#plDn').onclick=()=>{if(pf>1){pf--;drawPlan();selectUnit(null)}};
 
@@ -665,10 +669,11 @@ function intro(){
   const finish=()=>{if(done)return;done=true;if(v){v.style.opacity=0;setTimeout(()=>v.remove(),950)}if(sk)sk.remove();wake(500)};
   if(!v||location.hash){if(v)v.remove();if(sk)sk.remove();hideSplash(700);wake(1300);return}
   sk.onclick=finish;v.onended=finish;v.onerror=finish;setTimeout(finish,9000);
-  hideSplash(150);v.playbackRate=1.4;
+  hideSplash(900);v.playbackRate=1.4;
   const p=v.play();if(p&&p.catch)p.catch(()=>finish());
 }
 addEventListener('resize',fit);fit();paint();intro();loadSheet();if(CFG.sheetCsv)setInterval(loadSheet,(CFG.refreshSec||60)*1000);
 </script>
+<script src="offer.js"></script>
 </body>
 </html>
