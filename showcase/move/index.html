@@ -34,6 +34,16 @@ header{position:absolute;top:calc(12px + var(--sat));right:16px;left:16px;z-inde
 .tbar .bt{flex:1.35;background:#e9c46a;border:0;color:#15110d}.tbar .bt svg{width:22px;height:22px;flex:none}
 .tbar .bh{flex:1;background:#15110ceb;border:1.5px solid #ffffff80;color:#fff;font-size:16px}
 @media (max-width:350px){.tbar button{font-size:15.5px}.tbar .bh{font-size:14.5px}}
+/* דלת שנפתחת בלחיצה: האזור יושב על הדלת שבתמונה, בכל גודל מסך */
+#door{position:absolute;z-index:5;display:none;background:none;border:0;padding:0;font:inherit;cursor:pointer}
+#door.on{display:block}
+#door:before{content:'';position:absolute;inset:-3px;border:2px solid #f3d998;border-radius:4px;box-shadow:0 0 26px #e9c46a99,inset 0 0 26px #e9c46a40;animation:dg 1.9s ease-in-out infinite}
+#door b{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:9px;color:#fff;font-size:16px;font-weight:800;white-space:nowrap;text-shadow:0 1px 8px #000,0 0 2px #000}
+#door b i{width:58px;height:58px;border-radius:50%;background:#e9c46a;color:#15110d;display:grid;place-items:center;box-shadow:0 6px 20px #000a}
+#door b i svg{width:28px;height:28px}
+#door:focus-visible{outline:3px solid #fff;outline-offset:6px}
+@keyframes dg{0%,100%{opacity:.55}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#door:before{animation:none}}
 /* כל החדרים: רשימה שנפתחת מעל הסרגל, גם באמצע קטע */
 #pick{position:absolute;inset:0;z-index:8;display:none;align-items:flex-end;justify-content:center;background:#0008;padding:0 12px calc(80px + var(--sab))}
 #pick.open{display:flex}
@@ -62,13 +72,14 @@ header{position:absolute;top:calc(12px + var(--sat));right:16px;left:16px;z-inde
   <button id="book" onclick="location.href='../v2/#PH&book'">תיאום ביקור</button>
 </header>
 <div class="mini"><img src="../src/ph_map4.jpg" alt="מפת הפנטהאוז"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon id="cone" fill="#f0c45c99" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><b id="dot"></b></div>
+<button id="door" aria-label=""><b><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V4.5L14 3v18M14 5h5v16M2.500 21h19" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="11" cy="12.500" r="1.300" fill="currentColor"/></svg></i><span>פתיחת הדלת</span></b></button>
 <div id="moves"></div>
 <div class="note">הדמיה · דמו של TRIGON · נתונים לדוגמה</div>
 <div id="pick"><div class="pk" id="pk"></div></div>
 <div class="tbar"><button class="bt" id="tAll" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V4.5L14 3v18M14 5h5v16M2.500 21h19" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="11" cy="12.500" r="1.300" fill="currentColor"/></svg><span>כל החדרים</span></button><button class="bh" id="tHome">חזרה לדירה</button></div>
 <div id="hint"><div class="brand">THE WHITE · הפנטהאוז</div><h1>סיור בדירה</h1><p>בוחרים לאן ללכת, והולכים לשם. בכל חדר מחכים לכם הכיוונים הבאים.</p><button id="go">נכנסים ←</button></div>
 <script>
-const D={"start": "entry", "clips": {"c1": {"src": "m/c1_entry_living.mp4", "rev": "m/c1_entry_living_r.mp4", "a": "m/c1_entry_living_a.jpg", "b": "m/c1_entry_living_b.jpg", "keys": [[0, 16.6, 7.0, -120], [2.5, 18.6, 5.0, -145], [4, 19.56, 4.04, -163]]}, "c2": {"src": "m/c2_living_pool.mp4", "rev": "m/c2_living_pool_r.mp4", "a": "m/c2_living_pool_a.jpg", "b": "m/c2_living_pool_b.jpg", "keys": [[0, 15.5, 3.0, 100], [2.5, 11.0, 2.6, 75], [4, 9.14, 2.46, 56]]}, "c3": {"src": "m/c3_living_kitchen.mp4", "rev": "m/c3_living_kitchen_r.mp4", "a": "m/c3_living_kitchen_a.jpg", "b": "m/c3_living_kitchen_b.jpg", "keys": [[0, 22.4, 2.8, 100], [2.3, 21.8, 4.3, 20], [4, 21.28, 5.11, -32]]}, "c5": {"src": "m/c5_hall_suite.mp4", "rev": "m/c5_hall_suite_r.mp4", "a": "m/c5_hall_suite_a.jpg", "b": "m/c5_hall_suite_b.jpg", "keys": [[0, 20.2, 9.6, 0], [2.3, 20.3, 14.0, 0], [4, 21.4, 15.2, -55]]}}, "stops": {"entry": {"t": "כניסה", "s": "נכנסים ישר לחלל אחד, פתוח לנוף", "img": "m/c1_entry_living_a.jpg", "pos": [16.6, 7.0, -120], "go": [{"l": "לסלון", "c": "c1", "to": "living"}]}, "living": {"t": "סלון", "s": "ויטרינה של 15 מ׳ · נוף לים", "img": "m/c1_entry_living_b.jpg", "pos": [19.56, 4.04, -163], "go": [{"l": "לגג ולבריכה", "c": "c2", "to": "terrace"}, {"l": "למטבח ולפינת האוכל", "c": "c3", "to": "kitchen"}, {"l": "לסוויטת ההורים", "c": "c5", "to": "suite"}, {"l": "חזרה לכניסה", "c": "c1", "to": "entry", "rev": true, "back": true}]}, "kitchen": {"t": "מטבח ופינת אוכל", "s": "אי טרוורטין · פתוח לסלון", "img": "../src/int/ph_dining.jpg", "pos": [21.28, 5.11, -32], "go": [{"l": "חזרה לסלון", "c": "c3", "to": "living", "rev": true, "back": true}]}, "terrace": {"t": "הגג הפרטי", "s": "181 מ\"ר · יציאה ישירה מהסלון", "img": "m/c2_living_pool_b.jpg", "pos": [9.14, 2.46, 56], "go": [{"l": "חזרה לסלון", "c": "c2", "to": "living", "rev": true, "back": true}]}, "suite": {"t": "סוויטת הורים", "s": "5.6 × 3.5 מ׳ · ויטרינה לאחור", "img": "m/c5_hall_suite_b.jpg", "pos": [21.4, 15.2, -55], "go": [{"l": "חזרה לסלון", "c": "c5", "to": "living", "rev": true, "back": true}]}}};
+const D={"start": "entry", "clips": {"c1": {"src": "m/c1_entry_living.mp4", "rev": "m/c1_entry_living_r.mp4", "a": "m/c1_entry_living_a.jpg", "b": "m/c1_entry_living_b.jpg", "keys": [[0, 16.6, 7.0, -120], [2.5, 18.6, 5.0, -145], [4, 19.56, 4.04, -163]]}, "c2": {"src": "m/c2_living_pool.mp4", "rev": "m/c2_living_pool_r.mp4", "a": "m/c2_living_pool_a.jpg", "b": "m/c2_living_pool_b.jpg", "keys": [[0, 15.5, 3.0, 100], [2.5, 11.0, 2.6, 75], [4, 9.14, 2.46, 56]]}, "c3": {"src": "m/c3_living_kitchen.mp4", "rev": "m/c3_living_kitchen_r.mp4", "a": "m/c3_living_kitchen_a.jpg", "b": "m/c3_living_kitchen_b.jpg", "keys": [[0, 22.4, 2.8, 100], [2.3, 21.8, 4.3, 20], [4, 21.28, 5.11, -32]]}, "c6": {"src": "m/c6_door_suite.mp4", "rev": "m/c6_door_suite_r.mp4", "a": "m/c6_door_suite_a.jpg", "b": "m/c6_door_suite_b.jpg", "keys": [[0, 20.2, 9.6, 0], [1.4, 20.2, 10.6, 0], [3.2, 20.3, 14.0, 0], [4.9, 21.4, 15.2, -55]]}}, "stops": {"entry": {"t": "כניסה", "s": "נכנסים ישר לחלל אחד, פתוח לנוף", "img": "m/c1_entry_living_a.jpg", "pos": [16.6, 7.0, -120], "go": [{"l": "לסלון", "c": "c1", "to": "living"}]}, "living": {"t": "סלון", "s": "ויטרינה של 15 מ׳ · נוף לים", "img": "m/c1_entry_living_b.jpg", "pos": [19.56, 4.04, -163], "go": [{"l": "לגג ולבריכה", "c": "c2", "to": "terrace"}, {"l": "למטבח ולפינת האוכל", "c": "c3", "to": "kitchen"}, {"l": "לסוויטת ההורים", "to": "hall"}, {"l": "חזרה לכניסה", "c": "c1", "to": "entry", "rev": true, "back": true}]}, "kitchen": {"t": "מטבח ופינת אוכל", "s": "אי טרוורטין · פתוח לסלון", "img": "../src/int/ph_dining.jpg", "pos": [21.28, 5.11, -32], "go": [{"l": "לסוויטת ההורים", "to": "hall"}, {"l": "חזרה לסלון", "c": "c3", "to": "living", "rev": true, "back": true}]}, "terrace": {"t": "הגג הפרטי", "s": "181 מ\"ר · יציאה ישירה מהסלון", "img": "m/c2_living_pool_b.jpg", "pos": [9.14, 2.46, 56], "go": [{"l": "חזרה לסלון", "c": "c2", "to": "living", "rev": true, "back": true}]}, "hall": {"t": "המסדרון", "s": "לוחצים על הדלת, והיא נפתחת", "img": "m/c6_door_suite_a.jpg", "pos": [20.2, 9.6, 0], "door": {"c": "c6", "to": "suite", "l": "פתיחת הדלת לסוויטת ההורים", "box": [[254.6, 390], [436.5, 390], [436.5, 782], [254.6, 782]]}, "go": [{"l": "חזרה לסלון", "to": "living", "back": true}, {"l": "חזרה למטבח", "to": "kitchen", "back": true}]}, "suite": {"t": "סוויטת הורים", "s": "5.6 × 3.5 מ׳ · ויטרינה לאחור", "img": "m/c6_door_suite_b.jpg", "pos": [21.4, 15.2, -55], "go": [{"l": "חזרה למסדרון", "c": "c6", "to": "hall", "rev": true, "back": true}]}}};
 const $=s=>document.querySelector(s);
 const AX=[3.2539,-0.178,10.5268],AY=[-0.0798,-4.2177,86.5245];
 const mp=(x,y)=>[AX[0]*x+AX[1]*y+AX[2],AY[0]*x+AY[1]*y+AY[2]];
@@ -77,11 +88,21 @@ function setMap(x,y,h){const p=mp(x,y);$('#dot').style.left=p[0]+'%';$('#dot').s
   $('#cone').setAttribute('points',pts.map(q=>q.map(v=>v.toFixed(2)).join(',')).join(' '))}
 function lerpKeys(K,t){if(t<=K[0][0])return K[0].slice(1);for(let i=1;i<K.length;i++){if(t<=K[i][0]){const a=K[i-1],b=K[i],f=(t-a[0])/(b[0]-a[0]);let dh=b[3]-a[3];return[a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,a[3]+dh*f]}}return K[K.length-1].slice(1)}
 let cur=null,busy=false;
+// מיקום הדלת על המסך: אותו חיתוך כמו object-fit:cover של תמונה 720x1280
+function placeDoor(){const d=cur&&D.stops[cur].door,e=$('#door');e.classList.toggle('on',!!d&&!busy);if(!d)return;
+  const W=innerWidth,H=$('#stage').clientHeight,k=Math.max(W/720,H/1280),ox=(W-720*k)/2,oy=(H-1280*k)/2,b=d.box;
+  e.style.left=ox+b[0][0]*k+'px';e.style.top=oy+b[0][1]*k+'px';e.style.width=(b[2][0]-b[0][0])*k+'px';e.style.height=(b[2][1]-b[0][1])*k+'px';e.setAttribute('aria-label',d.l);e.onclick=()=>go(d)}
+addEventListener('resize',placeDoor);
 function show(id,img,pos){cur=id;const s=D.stops[id];$('#still').src=img||s.img;$('#room').textContent=s.t;$('#sub').textContent=s.s;setMap(...(pos||s.pos));
-  const m=$('#moves');m.innerHTML='';s.go.forEach((g,i)=>{const b=document.createElement('button');b.className='mv'+(g.back?' back':i===0?' main':'');b.innerHTML=`<span>${g.l}</span><i>${g.back?'↩':'←'}</i>`;b.onclick=()=>go(g);m.appendChild(b)});m.classList.remove('hide')}
+  const m=$('#moves');m.innerHTML='';s.go.forEach((g,i)=>{const b=document.createElement('button');b.className='mv'+(g.back?' back':i===0?' main':'');b.innerHTML=`<span>${g.l}</span><i>${g.back?'↩':'←'}</i>`;b.onclick=()=>go(g);m.appendChild(b)});m.classList.remove('hide');placeDoor()}
 let run=0,raf=0;
+// מעבר בלי קטע וידאו: התמונה הבאה עולה ברכות
+function fadeTo(id){busy=true;const me=++run,s=$('#still'),n=s.cloneNode();n.removeAttribute('id');n.className='layer';n.style.cssText='z-index:1;opacity:0;transform:scale(1.04);transition:opacity .55s ease,transform .8s ease';n.src=D.stops[id].img;
+  $('#moves').classList.add('hide');placeDoor();const fin=()=>{busy=false;show(id);setTimeout(()=>n.remove(),60)};
+  const up=()=>{if(me!==run){n.remove();return}s.after(n);n.offsetWidth;n.style.opacity=1;n.style.transform='none';setTimeout(()=>{if(me===run)fin();else n.remove()},620)};
+  n.complete&&n.naturalWidth?up():(n.onload=up,n.onerror=()=>{if(me===run)fin()})}
 function stopClip(){run++;cancelAnimationFrame(raf);const v=$('#vid');v.onended=v.oncanplay=v.onerror=null;v.pause();v.style.opacity=0;$('#load').style.display='none';busy=false}
-function go(g){if(busy)return;busy=true;const me=++run,c=D.clips[g.c],v=$('#vid');$('#moves').classList.add('hide');
+function go(g){if(busy)return;if(!g.c){fadeTo(g.to);return}busy=true;placeDoor();const me=++run,c=D.clips[g.c],v=$('#vid');$('#moves').classList.add('hide');
   const src=g.rev?c.rev:c.src;$('#room').textContent=D.stops[g.to].t;$('#sub').textContent='';const K=c.keys;const T=K[K.length-1][0];
   const arr=g.rev?c.a:c.b;
   const done=()=>{if(me!==run)return;cancelAnimationFrame(raf);$('#still').src=arr;setTimeout(()=>{if(me!==run)return;stopClip();show(g.to,arr,g.rev?K[0].slice(1):K[K.length-1].slice(1))},80)};
