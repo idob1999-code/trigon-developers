@@ -119,6 +119,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .sec2{border:1px solid #ffffff55;border-radius:999px;padding:10px 20px;font-size:14px}
 .dn{top:auto;bottom:62px;right:12px}
 @media (min-width:900px){.app{max-width:1280px;margin:auto}.sheet{display:flex;align-items:center;gap:20px}.sheet .meta{margin:0}.acts{margin-inline-start:auto}}
+/* רק הפנטהאוז פתוח לסיור בדמו */
+.lk{width:1em;height:1em;flex:none}
+.fulltag{display:inline-block;background:#e9c46a;color:#15110d;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:800;margin:0 0 2px;white-space:nowrap}
+.menu button span.fulltag{color:#15110d;font-size:12px;margin:0}
+.go.locked{display:flex;align-items:center;justify-content:center;gap:9px;background:#e9c46a14;border:1.5px solid #e9c46a;color:#f3dfae;font-size:17px}
+.mbox.up{position:relative}.mbox.up h4{font-size:22px;line-height:1.25;margin:0 0 16px;padding-inline-end:44px;text-wrap:balance}
+.mbox.up .go{margin:0 0 8px}.mbox.up .sec2{width:100%;border-radius:16px;padding:13px;font-size:16px;font-weight:700}
+.mbox.up .ux{position:absolute;top:12px;left:12px;width:40px;height:40px;border-radius:50%;background:#ffffff1c;font-size:15px}
+@media (min-width:900px){.sheet .go.locked{width:auto;min-width:340px;margin-inline-start:auto}.fulltag{margin-top:4px}}
 </style>
 </head>
 <body>
@@ -155,6 +164,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 const D=__DATA__;
 const LEAD={url:'https://docs.google.com/forms/d/e/1FAIpQLSeGHw45y0aOaI2OTARe_tbvgjYz7_UVYcHkPuA4adkuJNDciA/formResponse',project:'entry.537507744',name:'entry.1950100689',phone:'entry.473907829',apt:'entry.1896030959',details:'entry.1508563015'};
 const $=s=>document.querySelector(s);
+const LOCK='<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><rect x="4" y="10" width="16" height="11" rx="2.6" fill="currentColor"/></svg>';
 const FK=f=>f>=1&&f<=6?'typ':String(f);
 const money=n=>'₪'+n.toLocaleString('en-US');
 const ST={available:'זמינה',reserved:'שמורה',sold:'נמכרה'};
@@ -167,7 +177,7 @@ function roomsOf(u){const fl=u.floor,key=u.id.slice(-1),P=(D.dots[FK(fl)]||{})[k
   add('living','סלון',`הנוף מקומה ${fl}`,viewFor(L,Math.min(fl,6)));add('master','סוויטת הורים','חדר שינה מול הנוף','../src/int/'+L+'_bed.jpg');add('balc','מרפסת',u.extra||'מרפסת','../src/int/'+L+'_balc.jpg');return R}
 let fl=4,sel=null,mode='day',cur=0,rooms=[];
 const FLOORS=[[8,'פנטהאוז','קומה 8'],[7,'קומה 7','3 דירות'],[6,'קומה 6',''],[5,'קומה 5',''],[4,'קומה 4',''],[3,'קומה 3',''],[2,'קומה 2',''],[1,'קומה 1',''],[0,'קרקע ולובי','2 דירות גן']];
-function buildMenu(){$('#menu').innerHTML='<h6>בחירת קומה</h6>'+FLOORS.map(([f,n,s])=>{const av=D.units.filter(u=>u.floor===f&&u.status==='available').length;return `<button data-f="${f}" class="${f===fl?'on':''}">${n}<span>${s||av+' זמינות'}</span></button>`}).join('');
+function buildMenu(){$('#menu').innerHTML='<h6>בחירת קומה</h6>'+FLOORS.map(([f,n,s])=>{const av=D.units.filter(u=>u.floor===f&&u.status==='available').length;return `<button data-f="${f}" class="${f===fl?'on':''}">${n}${f===8?'<span class="fulltag">פתוחה לסיור מלא</span>':`<span>${s||av+' זמינות'}</span>`}</button>`}).join('');
   $('#menu').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('#menu').classList.remove('open');go(+b.dataset.f)})}
 $('#flbtn').onclick=e=>{e.stopPropagation();buildMenu();$('#menu').classList.toggle('open')};
 document.addEventListener('click',e=>{if(!e.target.closest('#menu'))$('#menu').classList.remove('open')});
@@ -201,9 +211,9 @@ function sheet(){const u=sel;if(!u){$('#sheet').innerHTML='';return}
   const t=u.type==='penthouse'?'פנטהאוז':u.type==='garden'?'דירת גן':'דירה';
   $('#sub').textContent=`${fl===0?'קרקע':fl===8?'פנטהאוז · קומה 8':'קומה '+fl} · ${t} ${u.id}`;
   $('#sheet').innerHTML=`<div><div class="srow"><h2>${t} ${u.id}</h2><span class="st ${u.status}">${ST[u.status]}</span><span class="price">${money(u.price)}</span></div>
-   <div class="meta">${u.rooms} חדרים · ${u.sqm} מ"ר · ${u.extra||''}</div></div>
-   ${u.id==='PH'?`<button class="go" id="aGo">▶ טריילר הדירה<small>שוט אחד רציף · עם מוזיקה</small></button><button class="sec2" id="aMove" style="width:100%;margin-top:8px">סיור בחדרים · בוחרים לאן ללכת ←</button>`:`<button class="go" id="aGo">▶ צפייה בדירה לדוגמה<small>בדמו פתוח לסיור הפנטהאוז</small></button>`}`;
-  $('#aGo').onclick=()=>u.id==='PH'?playTrailer():guided();{const m=$('#aMove');if(m)m.onclick=()=>location.href='../move/'}
+   <div class="meta">${u.rooms} חדרים · ${u.sqm} מ"ר · ${u.extra||''}</div>${u.id==='PH'?'<span class="fulltag">פתוחה לסיור מלא</span>':''}</div>
+   ${u.id==='PH'?`<button class="go" id="aGo">▶ טריילר הדירה<small>שוט אחד רציף · עם מוזיקה</small></button><button class="sec2" id="aMove" style="width:100%;margin-top:8px">סיור בחדרים · בוחרים לאן ללכת ←</button>`:`<button class="go locked" id="aGo">${LOCK}<span>הסיור בדירה הזו נעול בדמו</span></button>`}`;
+  $('#aGo').onclick=()=>u.id==='PH'?playTrailer():lockedPanel();{const m=$('#aMove');if(m)m.onclick=()=>location.href='../move/'}
 }
 
 const GCAM={"entry": {"p": [64.96, 47.93], "cone": [[64.96, 47.93], [54.44, 59.58], [56.36, 62.32], [58.65, 64.58], [61.22, 66.26], [63.96, 67.26], [66.75, 67.54], [69.47, 67.08]]}, "living": {"p": [86.81, 74.93], "cone": [[86.81, 74.93], [71.82, 65.98], [71.29, 69.77], [71.28, 73.87], [71.81, 78.16], [72.89, 82.49], [74.52, 86.7], [76.66, 90.62]]}, "dining": {"p": [79.09, 61.09], "cone": [[79.09, 61.09], [93.4, 60.03], [92.29, 56.4], [90.79, 53.04], [88.94, 50.04], [86.82, 47.48], [84.5, 45.41], [82.04, 43.88]]}, "terrace": {"p": [30.45, 80.51], "cone": [[30.45, 80.51], [39.67, 61.76], [37.34, 60.07], [34.83, 59.05], [32.19, 58.7], [29.49, 59.05], [26.81, 60.07], [24.21, 61.76]]}, "pool": {"p": [34.56, 21.78], "cone": [[34.56, 21.78], [26.09, 33.6], [27.96, 35.09], [30.11, 36.1], [32.43, 36.58], [34.84, 36.51], [37.23, 35.89], [39.5, 34.76]]}, "master": {"p": [83.09, 20.81], "cone": [[83.09, 20.81], [75.47, 9.77], [73.96, 11.07], [72.72, 12.71], [71.8, 14.65], [71.25, 16.85], [71.08, 19.25], [71.33, 21.76]]}};
@@ -256,7 +266,10 @@ const ph=$('#cph');ph.addEventListener('pointerdown',e=>{dragX=e.clientX;ph.setP
 ph.addEventListener('pointermove',e=>{});
 ph.addEventListener('pointerup',e=>{if(dragX===null)return;const dx=e.clientX-dragX;dragX=null;if(Math.abs(dx)>45)openRoom(cur+(dx<0?1:-1))});ph.addEventListener('pointercancel',()=>dragX=null);
 $('#bookTop').onclick=()=>book();$('#bookCard').onclick=()=>book();
-function book(){const u=sel;let when='';$('#mbox').innerHTML=`<h4>תיאום ביקור</h4><p>${u?u.id+' · ':''}כך זה נראה לקונה. הבניין בדיוני, והפרטים כאן מגיעים ל-TRIGON.</p>
+function lockedPanel(){$('#mbox').className='mbox up';$('#mbox').innerHTML=`<button class="ux" id="lx" aria-label="סגירה">✕</button><h4>בפרויקט שלכם נפתח סיור לכל סוג דירה</h4><button class="go" id="lw">אני רוצה את זה לפרויקט שלי</button><button class="sec2" id="lp">לסיור בפנטהאוז</button>`;
+  const shut=()=>$('#mod').classList.remove('open');$('#lx').onclick=shut;$('#lw').onclick=()=>{shut();TrigonOffer.open()};$('#lp').onclick=()=>{shut();go(8,'PH');location.href='../move/'};
+  $('#mod').classList.add('open')}
+function book(){const u=sel;let when='';$('#mbox').className='mbox';$('#mbox').innerHTML=`<h4>תיאום ביקור</h4><p>${u?u.id+' · ':''}כך זה נראה לקונה. הבניין בדיוני, והפרטים כאן מגיעים ל-TRIGON.</p>
   <input id="bn" placeholder="שם מלא" autocomplete="name"><input id="bp" placeholder="טלפון" inputmode="tel" autocomplete="tel">
   <div class="chips"><button>בוקר</button><button>צהריים</button><button>ערב</button></div><button class="send" id="bs">שליחה</button>`;
   $('#mbox').querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{when=b.textContent;$('#mbox').querySelectorAll('.chips button').forEach(x=>x.classList.toggle('on',x===b))});
@@ -265,6 +278,7 @@ function book(){const u=sel;let when='';$('#mbox').innerHTML=`<h4>תיאום ב�
     try{fetch(LEAD.url,{method:'POST',mode:'no-cors',body:b}).catch(()=>{})}catch(e){}
     $('#mbox').innerHTML='<div class="ok"><h4>ככה פנייה נכנסת</h4><p>אצלכם היא מגיעה לצוות המכירות'+(u?', עם מספר הדירה: '+u.id:'')+'.</p><button class="send" id="bo" style="margin-bottom:8px;background:#e9c46a">רוצים כזה לפרויקט שלכם?</button><button class="send" id="bc" style="background:none;color:inherit;border:1px solid var(--line)">חזרה לדמו</button></div>';$('#bo').onclick=()=>{$('#mod').classList.remove('open');TrigonOffer.open()};$('#bc').onclick=()=>$('#mod').classList.remove('open')};
   $('#mod').classList.add('open')}
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#mod').classList.remove('open')});
 $('#mod').onclick=e=>{if(e.target.id==='mod')$('#mod').classList.remove('open')};
 addEventListener('resize',layout);
 const CSV='https://docs.google.com/spreadsheets/d/1rlmq3sgpDIhLcIgPTKzEZu2wnI6oo-QJppef_SBWjhg/gviz/tq?tqx=out:csv';
