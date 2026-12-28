@@ -231,7 +231,7 @@ function sheet(){const u=sel;if(!u){$('#sheet').innerHTML='';return}
   $('#sub').textContent=`${fl===0?'קרקע':fl===8?'פנטהאוז · קומה 8':'קומה '+fl} · ${t} ${u.id}`;
   $('#sheet').innerHTML=`<div><div class="srow"><h2>${t} ${u.id}</h2><span class="st ${u.status}">${ST[u.status]}</span><span class="price">${money(u.price)}</span></div>
    <div class="meta">${u.rooms} חדרים · ${u.sqm} מ"ר · ${u.extra||''}</div>${u.id==='PH'?'<span class="fulltag">פתוחה לסיור מלא</span>':''}</div>
-   ${u.id==='PH'?`<div class="two"><button class="go tour" id="aMove">${WALK}<span>סיור בחדרים<small>בוחרים לאן ללכת, חדר אחרי חדר</small></span><i>←</i></button><button class="go alt" id="aGo">▶ טריילר הדירה · עם מוזיקה</button></div>`:`<button class="go locked" id="aGo">${LOCK}<span>הסיור בדירה הזו נעול בדמו</span></button>`}`;
+   ${u.id==='PH'?`<div class="two"><button class="go tour" id="aMove">${WALK}<span>סיור בחדרים<small>בוחרים לאן ללכת</small></span><i>←</i></button><button class="go alt" id="aGo">▶ טריילר הדירה · עם מוזיקה</button></div>`:`<button class="go locked" id="aGo">${LOCK}<span>הסיור בדירה הזו נעול בדמו</span></button>`}`;
   $('#aGo').onclick=()=>u.id==='PH'?playTrailer():lockedPanel();{const m=$('#aMove');if(m)m.onclick=()=>goTour()}
 }
 
