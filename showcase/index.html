@@ -262,6 +262,10 @@ header{top:calc(30px + env(safe-area-inset-top))!important}
 .chip{background:#120f0cd9!important;color:#f6efe2!important;border:1px solid #ffffff2e!important}
 .chip.act{background:#f6efe2!important;color:#111!important}.chip.act small{color:#555!important}
 @media (max-width:700px){.proof{top:calc(110px + env(safe-area-inset-top))!important}}
+/* רק הפנטהאוז פתוח לסיור בדמו: תגית זהב עליו, מנעול קטן בשאר הקומות */
+.tag .lk{width:.82em;height:.82em;vertical-align:-.06em;margin-inline-end:5px;opacity:.75}
+.tag.open{background:#e9c46a;color:#15110d;border-color:#fff8;border-radius:14px;padding:4px 12px 5px;text-align:center;line-height:1.25;box-shadow:0 6px 20px #0007;z-index:1}
+.tag.open b{color:inherit}.tag.open strong{display:block;font-size:1.12em;font-weight:800}
 </style>
 </head>
 <body>
@@ -351,7 +355,7 @@ let VB=[0,0,1376,768];
 function fit(){
   const w=innerWidth,h=innerHeight, portrait=h>w*1.05;
   if(portrait){ // frame the building (x 380..970), image bottom just above the chips
-    const bx=388,bw=572, barH=150, s=w/bw;
+    const bx=388,bw=572, barH=150, s=Math.min(w/bw,(h-barH-114)/676); // short screens: keep the penthouse tag below the header
     const vw=w/s, vh=h/s, imgBottom=(h-barH)/s;   // where y=768 should land
     VB=[bx+bw/2-vw/2, 768-imgBottom, vw, vh];
     const topPx=(0-VB[1])*s; // screen y of image top
@@ -373,13 +377,14 @@ function toScreen(x,y){const s=Math.min(innerWidth/VB[2],innerHeight/VB[3]);cons
 
 /* ---- floors ---- */
 const polys={},glows={},tags={};
+const LOCK='<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><rect x="4" y="10" width="16" height="11" rx="2.6" fill="currentColor"/></svg>';
 FLOORS.forEach(f=>{
   const pts=Z[f].map(p=>p.join(',')).join(' ');
   const g=document.createElementNS(NS,'polygon');g.setAttribute('points',pts);g.setAttribute('fill','#F6DFA0');g.setAttribute('opacity','0');
   $('#glow').appendChild(g);glows[f]=g;
   const p=document.createElementNS(NS,'polygon');p.setAttribute('points',pts);p.setAttribute('class','fl');p.dataset.f=f;
   $('#floors').appendChild(p);polys[f]=p;
-  const t=document.createElement('div');t.className='tag';$('#tags').appendChild(t);tags[f]=t;
+  const t=document.createElement('div');t.className=f===8?'tag open':'tag';$('#tags').appendChild(t);tags[f]=t;
   p.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hover(f,e)});
   p.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')moveTip(e)});
   p.addEventListener('pointerleave',()=>unhover(f));
@@ -401,7 +406,10 @@ function tagAnchor(f){ if(f===8) return [690,92];
   const yr=(r[0][1]+r[1][1])/2, yc=(c[0][1]+c[1][1])/2, x=866;
   return [x, yc+(yr-yc)*(x-788)/(945-788)];
 }
-function placeTags(){FLOORS.forEach(f=>{const[a,b]=tagAnchor(f);const[x,y]=toScreen(a,b);tags[f].style.left=x+'px';tags[f].style.top=y+'px'})}
+function placeTags(){const pr=$('#proofB').getBoundingClientRect();FLOORS.forEach(f=>{const[a,b]=tagAnchor(f);let[x,y]=toScreen(a,b);
+  const hw=tags[f].offsetWidth/2,hh=tags[f].offsetHeight/2;
+  if(f===8&&pr.width&&y-hh<pr.bottom+4&&y+hh>pr.top-4)x=Math.max(x,pr.right+6+hw); // next to the example button, not under it
+  x=Math.min(x,innerWidth-5-hw);tags[f].style.left=x+'px';tags[f].style.top=y+'px'})}
 
 function stats(f){const all=U.filter(u=>u.floor===f), m=all.filter(filt.t), av=m.filter(u=>u.status==='available');
   return{all,m,av,from:av.length?Math.min(...av.map(u=>u.price)):null}}
@@ -410,9 +418,10 @@ function paint(){
   FLOORS.forEach(f=>{const s=stats(f);total+=s.av.length;const p=polys[f];
     p.classList.toggle('match',ready&&s.av.length>0);p.classList.toggle('none',ready&&s.av.length===0);
     tags[f].classList.toggle('none',s.av.length===0);
-    tags[f].innerHTML=s.av.length?`${f===0?'ק':f===8?'PH':f} · <b>${s.av.length}</b> ${s.av.length===1?'זמינה':'זמינות'} · ${money(s.from)}`:'';
+    tags[f].innerHTML=s.av.length?`${f===8?'<strong>פתוחה לסיור מלא</strong>':LOCK}${f===0?'ק':f===8?'PH':f} · <b>${s.av.length}</b> ${s.av.length===1?'זמינה':'זמינות'} · ${money(s.from)}`:'';
   });
   document.querySelectorAll('.chip').forEach(c=>{const F=FILTERS.find(x=>x.k===c.dataset.k);const n=U.filter(u=>u.status==='available'&&F.t(u)).length;c.querySelector('small').textContent=n?n+(n===1?' זמינה':' זמינות'):'אזל';c.classList.toggle('act',F===filt)});
+  placeTags();
   const fa=U.filter(u=>u.status==='available').length; countTo(fa);
   const pool=U.filter(u=>u.status==='available'&&filt.t(u));const tgt=sel!==null?(U.find(u=>u.floor===sel&&u.status==='available'&&filt.t(u))||U.find(u=>u.floor===sel)):(pool.find(u=>u.floor===4)||pool[0]);
   CTA=tgt?tgt.id:null;
